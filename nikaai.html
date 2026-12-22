@@ -336,6 +336,7 @@
   .src-badge.mango { background: var(--warn-soft); color: var(--warn); }
   .src-badge.mz { background: var(--green-soft); color: var(--green); }
   .lead-call-main { flex: 1; min-width: 0; }
+  .lead-call-mgr { font-weight: 600; color: var(--text); }
   .lid-queue-list { display: grid; gap: 8px; margin-top: 10px; }
   .lid-q-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); font-size: 13px; }
   .lid-q-item.active { border-color: var(--accent); background: var(--accent-soft); }
@@ -1814,11 +1815,14 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
     calls.forEach(function (c, idx) {
       var isMango = c.source === "mango";
       var dirLabel = c.direction === "incoming" ? "Входящий" : "Исходящий";
+      var mgrLabel = str(c.managerName || c.managerEmail);
       h.push('<label class="lead-call-row">' +
         '<input type="checkbox" class="js-lead-call" data-call-idx="' + idx + '" checked>' +
         '<span class="src-badge ' + (isMango ? "mango" : "mz") + '">' + esc(isMango ? "Mango" : "Мои Звонки") + '</span>' +
         '<span class="lead-call-main"><b>' + esc(c.dateTimeStr || c.dateStr || "Звонок") + '</b> · ' +
-        esc(fmtDur(c.durationSec)) + ' <span class="muted">(' + esc(dirLabel) + ')</span></span>' +
+        esc(fmtDur(c.durationSec)) + ' <span class="muted">(' + esc(dirLabel) + ')</span>' +
+        (mgrLabel ? ' · <span class="lead-call-mgr">' + esc(mgrLabel) + '</span>' : '') +
+        '</span>' +
         '</label>');
     });
     h.push('</div>');
