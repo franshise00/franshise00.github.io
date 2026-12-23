@@ -893,7 +893,15 @@
       <div class="team-fields" style="margin-top:10px">
         <label class="f"><span>Доб. номер Mango</span><input type="text" id="newTeamExt" placeholder="105"></label>
         <label class="f"><span>Инициалы для CRM</span><input type="text" id="newTeamInit" placeholder="ии"></label>
-        <div style="grid-column:span 2;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-top:18px">
+        <label class="f"><span>Проект (CRM по умолчанию)</span>
+          <select class="in" id="newTeamProject">
+            <option value="">Не закреплён</option>
+            <option value="perec">Перец жгучие туры</option>
+            <option value="coolshake">Cool Shake</option>
+            <option value="shifu">ШИФУ УЧИТ</option>
+          </select>
+        </label>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-top:18px">
           <label class="check"><input type="checkbox" id="newTeamAutoCrm" checked> <span>Авто-CRM</span></label>
           <label class="check"><input type="checkbox" id="newTeamContracts" checked> <span>Договор</span></label>
           <label class="check"><input type="checkbox" id="newTeamAnalyze" checked> <span>Анализ</span></label>
@@ -2686,6 +2694,13 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
     state.user = user || null;
     $("gateMsg").textContent = "";
     applyUserPerms();
+    var pinnedProj = user && user.perms && user.perms.project ? user.perms.project : "";
+    if (pinnedProj && PROJECT_NAMES[pinnedProj]) {
+      setProject(pinnedProj, false);
+      if ($("ropProject") && (pinnedProj === "perec" || pinnedProj === "coolshake")) {
+        $("ropProject").value = pinnedProj;
+      }
+    }
     showTab(currentTab);
   }
 
@@ -5138,6 +5153,7 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
     box.innerHTML = "";
     teamState.users.forEach(function (u) {
       var p = u.perms || {};
+      var projLabel = p.project && PROJECT_NAMES[p.project] ? PROJECT_NAMES[p.project] : "";
       var lockOwner = !!(u.isOwner && state.user && state.user.id !== u.id);
       var lockSelf = !!(state.user && state.user.id === u.id);
       var card = document.createElement("div");
@@ -5147,6 +5163,7 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
         '<div class="team-head">' +
         '<div><b>' + K.esc(u.name) + '</b> <span class="muted small">@' + K.esc(u.login) + '</span></div>' +
         '<div class="team-badges">' +
+        (projLabel ? '<span class="pill" style="border-color:var(--accent);color:var(--accent)">' + K.esc(projLabel) + '</span>' : '') +
         '<span class="pill">' + K.esc(u.initials || "—") + '</span>' +
         (u.isOwner ? '<span class="pill" style="border-color:var(--accent);color:var(--accent)">Владелец (защищён)</span>' : '') +
         (!u.active ? '<span class="pill" style="border-color:var(--err);color:var(--err)">Отключён</span>' : '') +
@@ -5155,6 +5172,12 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
         '<label class="f"><span>Роль</span><select class="in js-tm-role"' + (lockOwner || u.isOwner ? ' disabled' : '') + '>' +
         '<option value="manager"' + (u.role === "manager" ? ' selected' : '') + '>Менеджер</option>' +
         '<option value="rop"' + (u.role === "rop" ? ' selected' : '') + '>РОП / Админ</option>' +
+        '</select></label>' +
+        '<label class="f"><span>Проект (CRM)</span><select class="in js-tm-project">' +
+        '<option value=""' + (!p.project ? ' selected' : '') + '>Не закреплён</option>' +
+        '<option value="perec"' + (p.project === "perec" ? ' selected' : '') + '>Перец жгучие туры</option>' +
+        '<option value="coolshake"' + (p.project === "coolshake" ? ' selected' : '') + '>Cool Shake</option>' +
+        '<option value="shifu"' + (p.project === "shifu" ? ' selected' : '') + '>ШИФУ УЧИТ</option>' +
         '</select></label>' +
         '<label class="f"><span>Инициалы</span><input type="text" class="js-tm-init" value="' + K.esc(u.initials || "") + '"></label>' +
         '<label class="f"><span>Email Моих Звонков</span><input type="text" class="js-tm-mz" value="' + K.esc(u.mzEmail || "") + '"></label>' +
@@ -5197,7 +5220,8 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
           canAnalyzeCalls: $("newTeamAnalyze").checked,
           canViewAllCalls: $("newTeamViewAll").checked,
           canManageTeam: $("newTeamAdmin").checked,
-          autoCrmEnabled: $("newTeamAutoCrm").checked
+          autoCrmEnabled: $("newTeamAutoCrm").checked,
+          project: $("newTeamProject").value
         }
       });
       $("newTeamName").value = "";
@@ -5205,6 +5229,7 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
       $("newTeamMz").value = "";
       $("newTeamExt").value = "";
       $("newTeamInit").value = "";
+      $("newTeamProject").value = "";
       msg.textContent = "Создан ✓";
       showTeamInvite(res.credentials, "Новый доступ для " + res.user.name + ":");
       await loadTeamList();
@@ -5226,14 +5251,16 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
 
     if (e.target.closest(".js-tm-save")) {
       var btn = e.target.closest(".js-tm-save");
-      var perms = {};
+      var perms = {
+        project: card.querySelector(".js-tm-project").value
+      };
       card.querySelectorAll(".js-tm-perm").forEach(function (chk) {
         perms[chk.getAttribute("data-p")] = chk.checked;
       });
       btn.disabled = true;
       msg.textContent = "Сохраняю…";
       try {
-        await api({
+        var updRes = await api({
           action: "teamUpdate",
           id: uid,
           role: card.querySelector(".js-tm-role").value,
@@ -5243,6 +5270,12 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
           active: card.querySelector(".js-tm-active").checked,
           perms: perms
         });
+        if (updRes && updRes.user && state.user && updRes.user.id === state.user.id) {
+          state.user = updRes.user;
+          if (updRes.user.perms && updRes.user.perms.project && PROJECT_NAMES[updRes.user.perms.project]) {
+            setProject(updRes.user.perms.project, false);
+          }
+        }
         msg.textContent = "Сохранено ✓";
         await loadTeamList();
       } catch (err) {
