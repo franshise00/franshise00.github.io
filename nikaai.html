@@ -377,9 +377,32 @@
   .sep-tabs button.on { background: var(--grad); color: #fff; border-color: transparent; }
 
   .rop-filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 12px; align-items: end; }
-  @media (max-width: 720px) { .rop-filters { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 780px) { .rop-filters { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 460px) { .rop-filters { grid-template-columns: 1fr; } }
-  .rop-list { display: grid; gap: 10px; margin-top: 14px; }
+  .rop-presets { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+  .rop-chip-btn { border: 1px solid var(--line); background: var(--field); color: var(--text); border-radius: 999px;
+    padding: 5px 11px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all .15s; }
+  .rop-chip-btn:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .rop-mgr-wrap { position: relative; }
+  .rop-mgr-btn { width: 100%; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 8px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--field); cursor: pointer; text-align: left; font-size: 13px; }
+  .rop-mgr-btn:hover { border-color: var(--accent); }
+  .rop-mgr-drop { position: absolute; left: 0; right: 0; top: calc(100% + 6px); min-width: 250px; background: var(--card);
+    border: 1px solid var(--line); border-radius: 14px; padding: 10px; box-shadow: 0 16px 36px rgba(12,12,20,.16); z-index: 30; }
+  .rop-mgr-list { max-height: 210px; overflow-y: auto; display: grid; gap: 4px; margin-top: 8px; }
+  .rop-mgr-opt { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; cursor: pointer; font-size: 13px; }
+  .rop-mgr-opt:hover { background: var(--accent-soft); }
+  .rop-mgr-opt input { width: 16px; height: 16px; accent-color: var(--accent); flex: none; }
+  .rop-mgr-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .rop-mgr-tag { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 600; }
+  .rop-mgr-tag button { border: 0; background: none; color: inherit; cursor: pointer; padding: 0; font-weight: 800; line-height: 1; }
+  .rop-bulk-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    margin-top: 12px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--field); font-size: 12px; }
+  .rop-bulk-btns { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .pill.st-slit { background: var(--err-soft); color: var(--err); border-color: rgba(217,48,37,.25); font-weight: 700; }
+  .pill.st-ok { background: var(--green-soft); color: var(--green); border-color: rgba(20,138,75,.25); font-weight: 700; }
+  .rop-list { display: grid; gap: 10px; margin-top: 10px; }
   .rop-row { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; background: var(--field);
     display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
   .rop-row-main { display: flex; align-items: flex-start; gap: 10px; flex: 1; min-width: 220px; }
@@ -697,18 +720,11 @@
   <!-- Контроль звонков (РОП) -->
   <section id="tab-rop" class="hidden">
     <h1 class="page-title">Контроль <span class="hl">звонков</span></h1>
-    <p class="page-sub">Быстрая лента звонков из горячего индекса за 30 дней: прослушивание, связка с ВОРОНКОЙ и аудит серии для РОПа.</p>
+    <p class="page-sub">Отбор лидов из ВОРОНКИ и звонков за 30 дней: поиск по менеджерам, прослушка по целевому запросу, выгрузка CSV и расшифровок.</p>
     <div class="card">
       <div class="rop-filters">
-        <label class="f"><span>Период</span>
-          <select class="in" id="ropDays">
-            <option value="1">За 24 часа</option>
-            <option value="3">За 3 дня</option>
-            <option value="7" selected>За 7 дней</option>
-            <option value="14">За 14 дней</option>
-            <option value="30">За 30 дней</option>
-          </select>
-        </label>
+        <label class="f"><span>С даты</span><input type="date" id="ropDateFrom"></label>
+        <label class="f"><span>По дату</span><input type="date" id="ropDateTo"></label>
         <label class="f"><span>Проект</span>
           <select class="in" id="ropProject">
             <option value="all">Все проекты</option>
@@ -716,10 +732,42 @@
             <option value="coolshake">Cool Shake</option>
           </select>
         </label>
-        <label class="f"><span>Менеджер</span>
-          <select class="in" id="ropManager"><option value="">Все менеджеры</option></select>
+        <div class="f rop-mgr-wrap" id="ropMgrBox">
+          <span class="lbl">Менеджеры</span>
+          <button type="button" class="rop-mgr-btn" id="ropMgrTrigger" aria-expanded="false">
+            <span id="ropMgrSummary" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Все менеджеры</span>
+            <span class="muted small">▾</span>
+          </button>
+          <div class="rop-mgr-drop hidden" id="ropMgrDropdown">
+            <input type="text" id="ropMgrSearch" placeholder="Поиск менеджера…" autocomplete="off">
+            <div style="display:flex;justify-content:space-between;gap:8px;margin-top:6px">
+              <button type="button" class="link-btn" id="ropMgrSelectAll">Выбрать найденных</button>
+              <button type="button" class="link-btn muted-btn" id="ropMgrClear">Сбросить</button>
+            </div>
+            <div class="rop-mgr-list" id="ropMgrList"></div>
+          </div>
+        </div>
+        <label class="f"><span>Стадия (ВОРОНКА)</span>
+          <select class="in" id="ropStageFilter">
+            <option value="all">Все стадии</option>
+            <option value="pzm">1 ПЗМ</option>
+            <option value="psm">2 ПСМ</option>
+            <option value="pstl">3 ПСТЛ</option>
+            <option value="vstl">4 ВСТЛ</option>
+            <option value="with_lead">Только в ВОРОНКЕ</option>
+            <option value="no_lead">Нет в ВОРОНКЕ</option>
+          </select>
         </label>
-        <label class="f"><span>Статус</span>
+        <label class="f"><span>Статус стадии</span>
+          <select class="in" id="ropStageStatus">
+            <option value="all">Все статусы</option>
+            <option value="СЛИТ">СЛИТ</option>
+            <option value="ПОДОГРЕВ">ПОДОГРЕВ</option>
+            <option value="НАЗНАЧЕН">НАЗНАЧЕН</option>
+            <option value="ПРОВЕДЕН">ПРОВЕДЕН</option>
+          </select>
+        </label>
+        <label class="f"><span>Звонок</span>
           <select class="in" id="ropStatus">
             <option value="all">Все звонки</option>
             <option value="60plus">Разговоры ≥ 60 сек</option>
@@ -727,25 +775,100 @@
             <option value="missed">Недозвоны</option>
           </select>
         </label>
+        <label class="f"><span>Поиск по лиду / номеру</span>
+          <input type="text" id="ropSearch" placeholder="LID, телефон или имя">
+        </label>
       </div>
-      <div class="actions" style="margin-top:14px">
-        <button class="btn primary sm" type="button" id="ropRefreshBtn">Обновить ленту</button>
-        <button class="btn sm" type="button" id="ropAuditBtn" disabled>Аудит серии (РОП)</button>
-        <span class="muted small" id="ropMeta">Нажмите «Обновить ленту» или откройте вкладку для загрузки.</span>
+      <div class="rop-presets">
+        <span class="small muted">Быстрый период:</span>
+        <button type="button" class="rop-chip-btn" data-rop-date="today">Сегодня</button>
+        <button type="button" class="rop-chip-btn" data-rop-date="7">7 дней</button>
+        <button type="button" class="rop-chip-btn" data-rop-date="month">С 1-го числа</button>
+        <button type="button" class="rop-chip-btn" data-rop-date="30">30 дней</button>
       </div>
+      <div class="rop-mgr-chips hidden" id="ropMgrChips"></div>
+      <div class="note warn hidden" id="ropDateWarn" style="margin-top:10px">Горячий индекс хранит звонки за последние 30 дней. Более ранние звонки по конкретному лиду можно искать по LID во вкладке «Анализ звонка».</div>
+      <div class="actions" style="margin-top:12px">
+        <button class="btn primary sm" type="button" id="ropFindBtn">Найти звонки</button>
+        <button class="btn sm" type="button" id="ropCsvBtn">Выгрузить CSV</button>
+        <button class="btn sm" type="button" id="ropSyncBtn">Обновить индекс АТС</button>
+        <span class="muted small" id="ropMeta">Стартовый список не загружается, чтобы не тратить память. Выберите фильтры и нажмите «Найти звонки».</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h">
+        <h2>Запрос на прослушку</h2>
+        <span class="small muted" id="ropSelectedStat">Выбрано: 0 записей</span>
+      </div>
+      <p class="sub">Напишите, что именно нужно понять по звонкам — Ника прослушает выбранные записи и сразу покажет причины с цитатами по менеджерам и этапам.</p>
+      <label class="f">
+        <textarea class="in" id="ropQuery" rows="3" placeholder="Например: Нужно понять, почему клиенты сливаются с ПЗМ или с ПСМ у данных менеджеров. На каком этапе и на каких словах теряется интерес?"></textarea>
+      </label>
+      <div class="rop-presets" style="margin-top:8px">
+        <span class="small muted">Шаблоны:</span>
+        <button type="button" class="rop-chip-btn" data-rop-q="Нужно понять, почему клиенты сливаются с ПЗМ или с ПСМ у выбранных менеджеров. Какие главные причины и на чём теряется интерес?">Почему сливаются с ПЗМ / ПСМ?</button>
+        <button type="button" class="rop-chip-btn" data-rop-q="Почему после ПЗМ клиенты не доходят до ПСМ? Разбери ошибки перехода и фиксации следующего шага.">Почему не выходят на ПСМ?</button>
+        <button type="button" class="rop-chip-btn" data-rop-q="Проверь качество квалификации: выявляют ли менеджеры бюджет, происхождение денег, боль клиента и ЛПР?">Качество квалификации</button>
+        <button type="button" class="rop-chip-btn" data-rop-q="Как менеджеры отрабатывают возражения («дорого», «подумаю», «скиньте материалы»)? Где проседает аргументация?">Отработка возражений</button>
+      </div>
+      <div class="actions" style="margin-top:12px">
+        <label class="f" style="min-width:190px">
+          <span style="font-size:12px;margin-bottom:4px">Этап для базы знаний</span>
+          <select class="in" id="ropStage" style="padding:8px 10px;font-size:13px">
+            <option value="auto">Авто (по ВОРОНКЕ)</option>
+            <option value="pzm">ПЗМ</option>
+            <option value="psm">ПСМ</option>
+            <option value="pstl">ПСТЛ</option>
+            <option value="vstl">ВСТЛ</option>
+          </select>
+        </label>
+        <button class="btn primary sm" type="button" id="ropAutoListenBtn">Подобрать до 10 и прослушать</button>
+        <button class="btn sm" type="button" id="ropAuditBtn" disabled>Прослушать выбранные</button>
+        <button class="btn sm" type="button" id="ropTranscriptBtn" disabled>Выгрузить расшифровки</button>
+      </div>
+      <div class="small muted hidden" id="ropProgress" style="margin-top:10px;font-weight:600;color:var(--accent)"></div>
       <div class="rop-player-box hidden" id="ropPlayerBox">
         <div class="small" style="font-weight:700;margin-bottom:6px" id="ropPlayerTitle">—</div>
         <audio id="ropPlayer" controls preload="metadata"></audio>
       </div>
       <div class="note err hidden" id="ropErr"></div>
-      <div class="rop-list" id="ropCallsList"></div>
+      <div class="rop-bulk-bar hidden" id="ropBulkBar">
+        <div class="rop-bulk-btns">
+          <button type="button" class="rop-chip-btn" id="ropSel5">Первые 5 с записью</button>
+          <button type="button" class="rop-chip-btn" id="ropSel10">Первые 10 с записью</button>
+          <button type="button" class="rop-chip-btn" id="ropSelAll">Все с записью (до 15)</button>
+          <button type="button" class="rop-chip-btn" id="ropSelNone">Снять выбор</button>
+        </div>
+        <span class="muted" id="ropBulkStat"></span>
+      </div>
+      <div class="rop-list" id="ropCallsList">
+        <div class="note info">Список пока пуст — задайте фильтры (менеджеров, даты, стадию ПЗМ/ПСМ) и нажмите «Найти звонки», либо сразу напишите запрос выше и нажмите «Подобрать до 10 и прослушать».</div>
+      </div>
     </div>
+
     <div class="hidden" id="ropAuditWrap">
       <div class="r-top">
-        <h2 class="page-title">Аудит серии <span class="hl">(РОП)</span></h2>
-        <div class="r-actions"><button class="btn sm" type="button" id="ropAuditCopyBtn">Копировать для РОПа</button></div>
+        <h2 class="page-title">Результат <span class="hl">прослушки</span></h2>
+        <div class="r-actions">
+          <button class="btn sm" type="button" id="ropAuditCopyBtn">Копировать для РОПа</button>
+          <button class="btn sm" type="button" id="ropAuditPdfBtn">Скачать PDF</button>
+          <button class="btn sm" type="button" id="ropAuditMdBtn">Скачать .md</button>
+          <button class="btn sm" type="button" id="ropAuditTrBtn">Скачать расшифровки</button>
+        </div>
       </div>
       <div id="ropAuditBody"></div>
+    </div>
+
+    <div class="card hidden" id="ropTranscriptWrap">
+      <div class="card-h">
+        <h2>Расшифровки выбранных звонков</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn sm" type="button" id="ropTrCopyBtn">Копировать</button>
+          <button class="btn sm" type="button" id="ropTrDownloadBtn">Скачать .txt</button>
+        </div>
+      </div>
+      <div class="tr" id="ropTranscriptText" style="max-height:420px;overflow-y:auto"></div>
     </div>
   </section>
 
@@ -1644,6 +1767,28 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
     L.push("# Сквозной аудит звонков менеджера");
     L.push([meta.date, meta.project ? "Проект: " + meta.project : "", meta.stageName ? "Этап: " + meta.stageName : "", total ? "Звонков: " + total : ""].filter(Boolean).join(" · "));
 
+    var qr = a.query_response || {};
+    if (str(qr.direct_answer) || arr(qr.reasons).length) {
+      L.push("", "## Ответ на запрос на прослушку");
+      if (str(qr.question || meta.query)) L.push("**Запрос:** " + str(qr.question || meta.query));
+      if (str(qr.direct_answer)) L.push("", str(qr.direct_answer));
+      if (arr(qr.reasons).length) {
+        L.push("", "### Выявленные причины");
+        arr(qr.reasons).forEach(function (r, i) {
+          L.push("", "#### " + (i + 1) + ". " + str(r.reason) + (r.frequency ? " [" + str(r.frequency) + "]" : ""));
+          if (str(r.where)) L.push("**Где проявилось:** " + str(r.where));
+          if (str(r.quotes)) L.push("> " + unq(r.quotes));
+          if (str(r.fix)) L.push("**Что исправить:** " + str(r.fix));
+        });
+      }
+      if (arr(qr.manager_breakdown).length) {
+        L.push("", "### Срез по менеджерам");
+        arr(qr.manager_breakdown).forEach(function (mb) {
+          L.push("- **" + str(mb.manager) + "** (" + (mb.calls_count || 0) + " зв.): " + str(mb.key_insight));
+        });
+      }
+    }
+
     if (str(a.summary)) {
       L.push("", "## Общий вывод по серии звонков", str(a.summary));
     }
@@ -1705,9 +1850,23 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
     a = a || {}; o = o || {};
     var L = [];
     var total = a.calls_count || (arr(a.calls_review).length) || (o.filesCount || 0);
-    L.push("🎯 Аудит звонков менеджера (" + total + " " + plural(total, "звонок", "звонка", "звонков") + ")");
+    L.push("🎯 Аудит звонков (" + total + " " + plural(total, "звонок", "звонка", "звонков") + ")");
     if (o.project) L.push("Проект: " + o.project);
-    if (str(a.summary)) L.push("", "📌 Главный вывод:", str(a.summary));
+
+    var qr = a.query_response || {};
+    if (str(qr.direct_answer)) {
+      if (str(qr.question || o.query)) L.push("Запрос: " + str(qr.question || o.query));
+      L.push("", "🔎 Ответ на запрос:", str(qr.direct_answer));
+      if (arr(qr.reasons).length) {
+        L.push("", "📌 Причины:");
+        arr(qr.reasons).forEach(function (r, i) {
+          L.push((i + 1) + ". " + str(r.reason) + (r.frequency ? " (" + str(r.frequency) + ")" : "") +
+            (str(r.fix) ? "\n   → Что менять: " + str(r.fix) : ""));
+        });
+      }
+    } else if (str(a.summary)) {
+      L.push("", "📌 Главный вывод:", str(a.summary));
+    }
 
     var sys = arr(a.systemic_errors);
     if (sys.length) {
@@ -1824,16 +1983,62 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
     a = a || {}; o = o || {};
     var h = [];
     var total = a.calls_count || (arr(a.calls_review).length) || (o.filesCount || 0);
+    var qr = a.query_response || {};
+    var hasQueryAns = !!(str(qr.direct_answer) || arr(qr.reasons).length);
+
+    // 0. Ответ на целевой запрос на прослушку (если задан)
+    if (hasQueryAns) {
+      h.push('<div class="card r-client" style="border-color:rgba(84,104,255,.35)">');
+      h.push('<div class="r-badges">' +
+        '<span class="pill" style="background:var(--accent-soft);color:var(--accent);font-weight:700">Ответ на запрос</span>' +
+        '<span class="pill">Серия: ' + total + ' ' + plural(total, 'звонок', 'звонка', 'звонков') + '</span>' +
+        (o.projectName ? '<span class="pill">' + esc(o.projectName) + '</span>' : '') +
+        (o.stageName ? '<span class="pill">' + esc(o.stageName) + '</span>' : '') +
+        '</div>');
+      h.push('<div class="card-h"><h2>Почему это происходит</h2>' +
+        '<button class="btn sm" type="button" data-copy-rop>Скопировать для РОПа</button></div>');
+      if (str(qr.question || o.query)) {
+        h.push('<div class="need" style="margin-top:10px;font-size:14px"><span class="ans-l">Запрос на прослушку</span>' + esc(qr.question || o.query) + '</div>');
+      }
+      if (str(qr.direct_answer)) {
+        h.push('<p class="r-lead" style="margin-top:12px">' + esc(qr.direct_answer) + '</p>');
+      }
+      if (arr(qr.reasons).length) {
+        arr(qr.reasons).forEach(function (r, idx) {
+          h.push('<div class="obj sys-err-item">');
+          h.push('<div class="obj-h"><b>' + (idx + 1) + '. ' + esc(r.reason) + '</b>' +
+            (r.frequency ? '<span class="st heard">' + esc(r.frequency) + '</span>' : '') + '</div>');
+          if (str(r.where)) h.push('<p class="small muted" style="margin:6px 0 0"><b>Где проявилось:</b> ' + esc(r.where) + '</p>');
+          if (str(r.quotes)) h.push('<blockquote>' + esc(unq(r.quotes)) + '</blockquote>');
+          if (str(r.fix)) h.push('<div class="ans"><span class="ans-l">Что изменить</span>' + esc(r.fix) + '</div>');
+          h.push('</div>');
+        });
+      }
+      if (arr(qr.manager_breakdown).length) {
+        h.push('<div style="margin-top:14px"><h3 class="fb-h" style="margin-bottom:8px">Срез по менеджерам</h3><div class="calls-grid">');
+        arr(qr.manager_breakdown).forEach(function (mb) {
+          h.push('<div class="call-card" style="padding:10px 12px">' +
+            '<b>' + esc(mb.manager) + '</b> <span class="pill" style="font-size:11px;padding:2px 8px">' + (mb.calls_count || 0) + ' зв.</span>' +
+            '<p class="small" style="margin:6px 0 0">' + esc(mb.key_insight) + '</p></div>');
+        });
+        h.push('</div></div>');
+      }
+      h.push('</div>');
+    }
 
     // 1. Главная карточка: Общий вывод
-    h.push('<div class="card r-client">');
-    h.push('<div class="r-badges">' +
-      '<span class="pill">Серия: ' + total + ' ' + plural(total, 'звонок', 'звонка', 'звонков') + '</span>' +
-      (o.projectName ? '<span class="pill">' + esc(o.projectName) + '</span>' : '') +
-      (o.stageName ? '<span class="pill">Базовый этап: ' + esc(o.stageName) + '</span>' : '') +
-      '</div>');
-    h.push('<div class="card-h"><h2>Сквозной аудит звонков менеджера</h2>' +
-      '<button class="btn sm" type="button" data-copy-rop>Скопировать для РОПа</button></div>');
+    h.push('<div class="card' + (hasQueryAns ? '' : ' r-client') + '">');
+    if (!hasQueryAns) {
+      h.push('<div class="r-badges">' +
+        '<span class="pill">Серия: ' + total + ' ' + plural(total, 'звонок', 'звонка', 'звонков') + '</span>' +
+        (o.projectName ? '<span class="pill">' + esc(o.projectName) + '</span>' : '') +
+        (o.stageName ? '<span class="pill">Базовый этап: ' + esc(o.stageName) + '</span>' : '') +
+        '</div>');
+      h.push('<div class="card-h"><h2>Сквозной аудит звонков менеджера</h2>' +
+        '<button class="btn sm" type="button" data-copy-rop>Скопировать для РОПа</button></div>');
+    } else {
+      h.push('<h2>Общий вывод по серии звонков</h2>');
+    }
     if (str(a.summary)) {
       h.push('<p class="r-lead" style="margin-top:12px">' + esc(a.summary) + '</p>');
     }
@@ -1895,6 +2100,10 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
       h.push('<div class="calls-grid">');
       calls.forEach(function (c, i) {
         var tClass = TEMP[str(c.temperature).toLowerCase()] || "";
+        var cm = (o.callMetas && o.callMetas[i]) || null;
+        var metaLine = cm
+          ? [cm.managerName, cm.lid ? ("LID " + cm.lid) : "", cm.stage, cm.stageStatus].filter(Boolean).join(" · ")
+          : "";
         h.push('<div class="call-card">');
         h.push('<div class="call-card-head">' +
           '<b>Звонок ' + (c.call_index || (i + 1)) + ': ' + esc(c.client_info || 'Клиент') + '</b>' +
@@ -1902,6 +2111,7 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
           (c.temperature ? '<span class="temp ' + tClass + '"><i></i>' + esc(cap(c.temperature)) + '</span>' : '') +
           '<button class="link-btn play-track-btn" type="button" data-play-track="' + i + '">▶ Слушать</button>' +
           '</div></div>');
+        if (metaLine) h.push('<div class="small" style="margin-top:4px;font-weight:600;color:var(--accent)">' + esc(metaLine) + '</div>');
         if (str(c.filename)) h.push('<div class="small muted">' + esc(c.filename) + '</div>');
         if (str(c.result)) h.push('<div class="need" style="margin-top:8px;font-size:14px"><span class="ans-l">Результат звонка</span>' + esc(c.result) + '</div>');
         if (str(c.key_win)) h.push('<p class="small" style="margin:6px 0 2px"><b style="color:var(--green)">✓ Плюс:</b> ' + esc(c.key_win) + '</p>');
@@ -2181,6 +2391,77 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
     return h.join("");
   }
 
+  function csvCell(v) {
+    var s = String(v === undefined || v === null ? "" : v).replace(/\r\n|\r|\n/g, " ");
+    if (/[;"\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  function callsToCsv(calls, projectNames) {
+    var pNames = projectNames || { perec: "Перец жгучие туры", coolshake: "Cool Shake" };
+    var header = [
+      "Дата и время", "Менеджер", "Проект", "LID", "Клиент",
+      "Стадия (ВОРОНКА)", "Статус стадии", "Направление", "Статус звонка",
+      "Длительность (сек)", "Длительность", "Источник", "Откуда", "Куда",
+      "Есть запись", "ID / ссылка записи"
+    ];
+    var lines = [header.map(csvCell).join(";")];
+    arr(calls).forEach(function (c) {
+      if (!c) return;
+      var l = c.lead || null;
+      var hasAudio = !!(c.answered && ((c.source === "mango" && c.recordingId) || (c.source === "mz" && c.recordingUrl)));
+      var row = [
+        c.dateTimeStr || c.dateStr || "",
+        c.managerName || (l && l.manager) || "",
+        l && l.project ? (pNames[l.project] || l.project) : "",
+        l && l.lid ? l.lid : "",
+        l && l.name ? l.name : "",
+        l && l.stage ? l.stage : "",
+        l && l.stageStatus ? l.stageStatus : "",
+        c.direction === "incoming" ? "Входящий" : "Исходящий",
+        c.answered ? "Состоялся" : "Недозвон",
+        c.durationSec || 0,
+        c.answered ? fmtDur(c.durationSec || 0) : "0:00",
+        c.source === "mango" ? "Mango" : "Мои Звонки",
+        c.from || "",
+        c.to || "",
+        hasAudio ? "Да" : "Нет",
+        c.source === "mango" ? (c.recordingId || "") : (c.recordingUrl || "")
+      ];
+      lines.push(row.map(csvCell).join(";"));
+    });
+    return "\uFEFF" + lines.join("\r\n");
+  }
+
+  function formatBatchTranscripts(items, meta) {
+    meta = meta || {};
+    var out = [];
+    out.push("# Расшифровки звонков (" + arr(items).length + " шт.)");
+    var headMeta = [
+      meta.date ? ("Дата выгрузки: " + meta.date) : "",
+      meta.projectName ? ("Проект: " + meta.projectName) : "",
+      meta.query ? ("Запрос: " + meta.query) : ""
+    ].filter(Boolean).join(" · ");
+    if (headMeta) out.push(headMeta);
+
+    arr(items).forEach(function (it, idx) {
+      var c = it.call || {};
+      var l = c.lead || {};
+      var hdr = [
+        "=== Звонок №" + (idx + 1),
+        c.dateTimeStr || c.dateStr || "",
+        c.managerName || l.manager || "Менеджер",
+        l.lid ? ("LID " + l.lid + (l.name ? " (" + l.name + ")" : "")) : (c.to || c.from || ""),
+        l.stage || "",
+        l.stageStatus || "",
+        c.durationSec ? fmtDur(c.durationSec) : "",
+        c.source === "mango" ? "Mango" : "МЗ"
+      ].filter(Boolean).join(" · ") + " ===";
+      out.push("", hdr, "", str(it.text) || "(пустая расшифровка)");
+    });
+    return out.join("\n").replace(/\n{3,}/g, "\n\n") + "\n";
+  }
+
   var api = {
     SEND_AS_IS_MAX: SEND_AS_IS_MAX, SEND_MAX: SEND_MAX, MAX_SECONDS: MAX_SECONDS, LAME_URL: LAME_URL,
     SHEET_FIELDS: SHEET_FIELDS,
@@ -2189,6 +2470,7 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
     transcode: transcode, blobToBase64: blobToBase64, toMarkdown: toMarkdown, batchToMarkdown: batchToMarkdown,
     renderHtml: renderHtml, renderBatchHtml: renderBatchHtml, renderCrmOnlyHtml: renderCrmOnlyHtml,
     crmComment: crmComment, batchRopComment: batchRopComment, esc: esc,
+    callsToCsv: callsToCsv, formatBatchTranscripts: formatBatchTranscripts,
     parseLidList: parseLidList, mergeLeadCalls: mergeLeadCalls, renderLeadCallsHtml: renderLeadCallsHtml, renderSheetPreviewHtml: renderSheetPreviewHtml, collectSheetWrites: collectSheetWrites
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
@@ -4014,28 +4296,53 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
     });
   }
 
-  $("dlPdf").addEventListener("click", downloadPdfReport);
+  function downloadTextFile(filename, content, mimeType) {
+    var blob = new Blob([content], { type: mimeType || "text/plain;charset=utf-8" });
+    var a = document.createElement("a"), url = URL.createObjectURL(blob);
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+  }
 
-  function downloadPdfReport() {
-    var resBody = $("resBody");
-    if (!resBody || !call.analysis) return;
-    var btn = $("dlPdf");
+  $("dlPdf").addEventListener("click", function () {
+    if (!call.analysis) return;
+    var isBatch = call.analysisMode === "batch";
+    var projName = state.project.name || "Франшиза";
+    var pdfName = isBatch
+      ? ("Аудит звонков — " + projName + " (" + (call.files.length || "") + " звонков).pdf")
+      : ("Анализ звонка — " + ((call.meta && call.meta.filename) || "запись").replace(/\.[^.]+$/, "") + ".pdf");
+    exportElementToPdf({
+      bodyEl: $("resBody"),
+      btn: $("dlPdf"),
+      title: isBatch ? "Сквозной аудит звонков менеджера" : "Анализ звонка к встрече",
+      projectName: projName,
+      stageName: call.meta && call.meta.stageName,
+      date: (call.meta && call.meta.date) || new Date().toLocaleDateString("ru-RU"),
+      pdfName: pdfName,
+      transcript: call.transcript
+    });
+  });
+
+  function exportElementToPdf(cfg) {
+    var bodyEl = cfg && cfg.bodyEl;
+    var btn = cfg && cfg.btn;
+    if (!bodyEl || !btn) return;
     var oldText = btn.textContent;
     btn.disabled = true;
     btn.textContent = "Создаю PDF…";
 
     loadHtml2Pdf().then(function () {
-      var details = resBody.querySelectorAll("details");
+      var details = bodyEl.querySelectorAll("details");
       var states = [];
       details.forEach(function (d) {
         states.push(d.hasAttribute("open"));
         d.setAttribute("open", "");
       });
 
-      var isBatch = call.analysisMode === "batch";
-      var title = isBatch ? "Сквозной аудит звонков менеджера" : "Анализ звонка к встрече";
-      var projName = state.project.name || "Франшиза";
-      var curDate = (call.meta && call.meta.date) || new Date().toLocaleDateString("ru-RU");
+      var title = cfg.title || "Отчёт Nika AI";
+      var projName = cfg.projectName || "Франшиза";
+      var curDate = cfg.date || new Date().toLocaleDateString("ru-RU");
 
       var wrap = document.createElement("div");
       wrap.className = "pdf-export-wrap";
@@ -4045,18 +4352,18 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
         '<div><div style="font-weight:800;font-size:20px;color:#101010;letter-spacing:-0.03em;">Nika <span style="background:linear-gradient(90deg,#a77bf3,#5468ff);-webkit-background-clip:text;background-clip:text;color:#5468ff;">AI</span></div>' +
         '<div style="font-size:12px;font-weight:600;color:#5468ff;margin-top:2px;">Franch Broker · ' + K.esc(projName) + '</div></div>' +
         '<div style="text-align:right;font-size:12px;color:#6d6d6d;">' +
-        '<div style="font-weight:700;color:#101010;font-size:13px;">' + title + '</div>' +
-        '<div>' + curDate + (call.meta && call.meta.stageName ? ' · ' + K.esc(call.meta.stageName) : '') + '</div>' +
+        '<div style="font-weight:700;color:#101010;font-size:13px;">' + K.esc(title) + '</div>' +
+        '<div>' + K.esc(curDate) + (cfg.stageName ? ' · ' + K.esc(cfg.stageName) : '') + '</div>' +
         '</div></div>';
 
-      wrap.innerHTML = headHtml + resBody.innerHTML;
+      wrap.innerHTML = headHtml + bodyEl.innerHTML;
       wrap.querySelectorAll("button").forEach(function (b) { b.remove(); });
 
-      if (call.transcript) {
+      if (cfg.transcript) {
         var trDiv = document.createElement("div");
         trDiv.style.cssText = "margin-top:14px;border:1px solid #e4e5ee;border-radius:12px;padding:14px;background:#fff;page-break-inside:avoid;break-inside:avoid;";
         trDiv.innerHTML = '<h2 style="font-size:15px;margin:0 0 8px;font-weight:700;">Расшифровка звонка</h2>' +
-          '<div style="white-space:pre-wrap;font-size:11px;line-height:1.55;color:#333;">' + K.esc(call.transcript) + '</div>';
+          '<div style="white-space:pre-wrap;font-size:11px;line-height:1.55;color:#333;">' + K.esc(cfg.transcript) + '</div>';
         wrap.appendChild(trDiv);
       }
 
@@ -4101,17 +4408,13 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
       wrapHolder.appendChild(wrap);
       document.body.appendChild(wrapHolder);
 
-      var pdfName = isBatch
-        ? ("Аудит звонков — " + projName + " (" + (call.files.length || "") + " звонков).pdf")
-        : ("Анализ звонка — " + ((call.meta && call.meta.filename) || "запись").replace(/\.[^.]+$/, "") + ".pdf");
-
       var savedScrollX = window.pageXOffset || document.documentElement.scrollLeft || 0;
       var savedScrollY = window.pageYOffset || document.documentElement.scrollTop || 0;
       window.scrollTo(0, 0);
 
       var opt = {
         margin:       [10, 10, 10, 10],
-        filename:     pdfName,
+        filename:     cfg.pdfName || "NikaAI-Report.pdf",
         image:        { type: 'jpeg', quality: 0.98 },
         html2canvas:  {
           scale: 2,
@@ -4155,15 +4458,10 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
   }
 
   $("dlRes").addEventListener("click", function () {
-    var blob = new Blob([resultText()], { type: "text/markdown;charset=utf-8" });
-    var a = document.createElement("a"), url = URL.createObjectURL(blob);
-    a.href = url;
     var name = (call.analysisMode === "batch")
       ? ("Аудит звонков менеджера — " + state.project.name + " (" + call.files.length + " звонков).md")
       : ("Анализ звонка — " + (call.meta.filename || "запись").replace(/\.[^.]+$/, "") + ".md");
-    a.download = name;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+    downloadTextFile(name, resultText(), "text/markdown;charset=utf-8");
   });
   function resetCall() {
     if (call.busy) return;
@@ -4232,80 +4530,241 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
   });
 
   // ================================================================ КОНТРОЛЬ ЗВОНКОВ (РОП)
-  var rop = { loaded: false, calls: [], audioUrl: "", auditData: null };
-
-  window.__nikaRopOpen = function () {
-    if (!rop.loaded) loadRopCalls(false);
+  var rop = {
+    metaLoaded: false,
+    loaded: false,
+    busy: false,
+    calls: [],
+    totalMatched: 0,
+    managers: [],
+    selectedManagers: [],
+    audioUrl: "",
+    auditData: null,
+    auditMeta: null,
+    uploadedCache: {},
+    transcriptText: ""
   };
 
-  function updateRopAuditBtn() {
-    var n = document.querySelectorAll("#ropCallsList .js-rop-chk:checked").length;
-    var btn = $("ropAuditBtn");
-    if (!btn) return;
-    btn.disabled = !n;
-    btn.textContent = n ? ("Аудит серии (РОП) — " + n) : "Аудит серии (РОП)";
+  function mskIsoDate(offsetDays) {
+    var d = new Date(Date.now() - (offsetDays || 0) * 86400000);
+    return new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Moscow" }).format(d);
   }
 
-  async function loadRopCalls(forceRefresh) {
+  function initRopDates() {
+    if (!$("ropDateFrom").value) $("ropDateFrom").value = mskIsoDate(6);
+    if (!$("ropDateTo").value) $("ropDateTo").value = mskIsoDate(0);
+    checkRopDateWarning();
+  }
+
+  function checkRopDateWarning() {
+    var fromVal = $("ropDateFrom").value;
+    var minVal = mskIsoDate(30);
+    $("ropDateWarn").classList.toggle("hidden", !(fromVal && fromVal < minVal));
+  }
+
+  window.__nikaRopOpen = function () {
+    initRopDates();
+    if (!rop.metaLoaded) loadRopFilterMeta();
+  };
+
+  function renderRopManagersPicker() {
+    var q = ($("ropMgrSearch").value || "").trim().toLowerCase().replace(/ё/g, "е");
+    var listEl = $("ropMgrList");
+    listEl.innerHTML = "";
+    var visible = rop.managers.filter(function (m) {
+      return !q || m.toLowerCase().replace(/ё/g, "е").indexOf(q) !== -1;
+    });
+    if (!visible.length) {
+      listEl.innerHTML = '<div class="muted small" style="padding:6px 8px">Менеджеры не найдены</div>';
+    } else {
+      visible.forEach(function (m) {
+        var lbl = document.createElement("label");
+        lbl.className = "rop-mgr-opt";
+        var checked = rop.selectedManagers.indexOf(m) !== -1;
+        lbl.innerHTML = '<input type="checkbox" data-rop-mgr="' + K.esc(m) + '"' + (checked ? " checked" : "") + '><span>' + K.esc(m) + '</span>';
+        listEl.appendChild(lbl);
+      });
+    }
+    var n = rop.selectedManagers.length;
+    $("ropMgrSummary").textContent = !n
+      ? "Все менеджеры"
+      : (n === 1 ? rop.selectedManagers[0] : ("Выбрано: " + n));
+    var chipsEl = $("ropMgrChips");
+    chipsEl.innerHTML = "";
+    chipsEl.classList.toggle("hidden", !n);
+    rop.selectedManagers.forEach(function (m) {
+      var tag = document.createElement("span");
+      tag.className = "rop-mgr-tag";
+      tag.innerHTML = K.esc(m) + ' <button type="button" data-rm-mgr="' + K.esc(m) + '" title="Убрать">×</button>';
+      chipsEl.appendChild(tag);
+    });
+  }
+
+  function fillStageStatusOptions(list) {
+    var sel = $("ropStageStatus");
+    var prev = sel.value;
+    var base = ["СЛИТ", "ПОДОГРЕВ", "НАЗНАЧЕН", "ПРОВЕДЕН"];
+    var seen = {}, merged = [];
+    base.concat(list || []).forEach(function (v) {
+      var s = String(v || "").trim();
+      if (s && !seen[s]) { seen[s] = true; merged.push(s); }
+    });
+    sel.innerHTML = '<option value="all">Все статусы</option>';
+    merged.forEach(function (v) {
+      var opt = document.createElement("option");
+      opt.value = v;
+      opt.textContent = v;
+      sel.appendChild(opt);
+    });
+    if (prev) sel.value = prev;
+  }
+
+  async function loadRopFilterMeta() {
+    try {
+      var res = await api({ action: "ropFilterMeta", project: $("ropProject").value || "all" });
+      rop.metaLoaded = true;
+      rop.managers = res.managers || [];
+      renderRopManagersPicker();
+      fillStageStatusOptions(res.stageStatuses || []);
+      var syncStr = res.lastSyncedTs ? (" · индекс АТС от " + new Date(res.lastSyncedTs * 1000).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })) : "";
+      $("ropMeta").textContent = "В индексе 30д: " + (res.totalInIndex || 0) + " звонков" + syncStr + ". Выберите фильтры и нажмите «Найти звонки».";
+    } catch (e) {
+      $("ropMeta").textContent = "Выберите фильтры и нажмите «Найти звонки».";
+    }
+  }
+
+  function currentRopFilters(extra) {
+    return Object.assign({
+      dateFrom: $("ropDateFrom").value || "",
+      dateTo: $("ropDateTo").value || "",
+      project: $("ropProject").value || "all",
+      managers: rop.selectedManagers.slice(),
+      stage: $("ropStageFilter").value || "all",
+      stageStatus: $("ropStageStatus").value || "all",
+      status: $("ropStatus").value || "all",
+      search: ($("ropSearch").value || "").trim()
+    }, extra || {});
+  }
+
+  function selectedRopCalls() {
+    var chosen = [];
+    document.querySelectorAll("#ropCallsList .js-rop-chk:checked").forEach(function (chk) {
+      var idx = parseInt(chk.getAttribute("data-rop-idx"), 10);
+      if (rop.calls[idx]) chosen.push(rop.calls[idx]);
+    });
+    return chosen;
+  }
+
+  function updateRopAuditBtn() {
+    var chosen = selectedRopCalls();
+    var n = chosen.length;
+    var totSec = chosen.reduce(function (acc, c) { return acc + (c.durationSec || 0); }, 0);
+    var statEl = $("ropSelectedStat");
+    if (statEl) {
+      statEl.textContent = n
+        ? ("Выбрано: " + n + " " + K.plural(n, "запись", "записи", "записей") + " (~" + Math.max(1, Math.round(totSec / 60)) + " мин)")
+        : "Выбрано: 0 записей";
+    }
+    var btn = $("ropAuditBtn");
+    if (btn) {
+      btn.disabled = rop.busy || !n;
+      btn.textContent = n ? ("Прослушать выбранные (" + n + ")") : "Прослушать выбранные";
+    }
+    var trBtn = $("ropTranscriptBtn");
+    if (trBtn) {
+      trBtn.disabled = rop.busy || !n;
+      trBtn.textContent = n ? ("Выгрузить расшифровки (" + n + ")") : "Выгрузить расшифровки";
+    }
+  }
+
+  function setRopProgress(msg) {
+    var el = $("ropProgress");
+    if (!msg) { el.classList.add("hidden"); el.textContent = ""; }
+    else { el.textContent = msg; el.classList.remove("hidden"); }
+  }
+
+  function setRopBusy(flag) {
+    rop.busy = !!flag;
+    ["ropFindBtn", "ropCsvBtn", "ropSyncBtn", "ropAutoListenBtn"].forEach(function (id) {
+      if ($(id)) $(id).disabled = !!flag;
+    });
+    updateRopAuditBtn();
+  }
+
+  async function loadRopCalls(opts) {
+    opts = opts || {};
     var errEl = $("ropErr");
     errEl.classList.add("hidden");
-    $("ropRefreshBtn").disabled = true;
-    $("ropMeta").textContent = "Загружаю звонки из горячего индекса…";
+    setRopBusy(true);
+    $("ropMeta").textContent = opts.refresh ? "Синхронизирую индекс АТС (Mango + Мои Звонки)…" : "Ищу звонки по фильтрам…";
     try {
-      var res = await api({
+      var res = await api(Object.assign({
         action: "ropCalls",
-        days: Number($("ropDays").value || 7),
-        project: $("ropProject").value || "all",
-        manager: $("ropManager").value || "",
-        status: $("ropStatus").value || "all",
-        refresh: !!forceRefresh
-      });
+        limit: opts.limit || 200,
+        refresh: !!opts.refresh
+      }, currentRopFilters(opts.filterOverride)));
       rop.loaded = true;
       rop.calls = res.calls || [];
-      var mgrSel = $("ropManager");
-      var prevMgr = mgrSel.value;
-      mgrSel.innerHTML = '<option value="">Все менеджеры</option>';
-      (res.managers || []).forEach(function (m) {
-        var opt = document.createElement("option");
-        opt.value = m;
-        opt.textContent = m;
-        mgrSel.appendChild(opt);
-      });
-      if (prevMgr) mgrSel.value = prevMgr;
-
-      var syncStr = res.lastSyncedTs ? (" · обновлено " + new Date(res.lastSyncedTs * 1000).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })) : "";
-      $("ropMeta").textContent = "Показано: " + rop.calls.length + " из " + (res.totalMatched || rop.calls.length) + " (в индексе 30д: " + (res.totalInIndex || 0) + ")" + syncStr;
-      renderRopList();
+      rop.totalMatched = res.totalMatched || rop.calls.length;
+      if (Array.isArray(res.managers) && res.managers.length) {
+        var merged = {};
+        rop.managers.concat(res.managers).forEach(function (m) { if (m) merged[m] = true; });
+        rop.managers = Object.keys(merged).sort(function (a, b) { return a.localeCompare(b, "ru"); });
+        renderRopManagersPicker();
+      }
+      var syncStr = res.lastSyncedTs ? (" · индекс от " + new Date(res.lastSyncedTs * 1000).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })) : "";
+      $("ropMeta").textContent = "Показано: " + rop.calls.length + " из " + rop.totalMatched + " (в индексе 30д: " + (res.totalInIndex || 0) + ")" + syncStr;
+      renderRopList(opts.preselectAllAudio);
+      return res;
     } catch (e) {
       errEl.textContent = e.message;
       errEl.classList.remove("hidden");
       $("ropMeta").textContent = "";
+      throw e;
     } finally {
-      $("ropRefreshBtn").disabled = false;
-      updateRopAuditBtn();
+      setRopBusy(false);
     }
   }
 
-  function renderRopList() {
+  function ropHasAudio(c) {
+    return !!(c && c.answered && ((c.source === "mango" && c.recordingId) || (c.source === "mz" && c.recordingUrl)));
+  }
+
+  function renderRopList(preselectAllAudio) {
     var listEl = $("ropCallsList");
     listEl.innerHTML = "";
+    var bulkBar = $("ropBulkBar");
     if (!rop.calls.length) {
+      bulkBar.classList.add("hidden");
       listEl.innerHTML = '<div class="note info">За выбранный период по этим фильтрам звонков не найдено.</div>';
+      updateRopAuditBtn();
       return;
     }
+    var audioCount = rop.calls.filter(ropHasAudio).length;
+    bulkBar.classList.toggle("hidden", !audioCount);
+    $("ropBulkStat").textContent = "С записью в ленте: " + audioCount + " из " + rop.calls.length;
+
     rop.calls.forEach(function (c, idx) {
-      var hasAudio = !!(c.answered && ((c.source === "mango" && c.recordingId) || (c.source === "mz" && c.recordingUrl)));
+      var hasAudio = ropHasAudio(c);
       var isMango = c.source === "mango";
       var dirLbl = c.direction === "incoming" ? "Входящий" : "Исходящий";
-      var leadTag = c.lead
-        ? ('<span class="pill">LID ' + K.esc(c.lead.lid) + (c.lead.name ? (" · " + K.esc(c.lead.name)) : "") + (c.lead.stage ? (" · " + K.esc(c.lead.stage)) : "") + '</span>')
-        : '<span class="muted small">нет в ВОРОНКЕ</span>';
+      var leadTag = "";
+      if (c.lead) {
+        var ss = String(c.lead.stageStatus || "").trim();
+        var ssCls = /слит|отказ|брак/i.test(ss) ? " st-slit" : (/назнач|провед|сделк/i.test(ss) ? " st-ok" : "");
+        leadTag = '<span class="pill">LID ' + K.esc(c.lead.lid) +
+          (c.lead.name ? (" · " + K.esc(c.lead.name)) : "") +
+          (c.lead.stage ? (" · " + K.esc(c.lead.stage)) : "") + '</span>' +
+          (ss ? (' <span class="pill' + ssCls + '">' + K.esc(ss) + '</span>') : '');
+      } else {
+        leadTag = '<span class="muted small">нет в ВОРОНКЕ</span>';
+      }
       var durTxt = c.answered ? K.fmtDur(c.durationSec) : '<span style="color:var(--err);font-weight:700">Недозвон</span>';
       var row = document.createElement("div");
       row.className = "rop-row";
       row.innerHTML =
         '<div class="rop-row-main">' +
-        (hasAudio ? '<input type="checkbox" class="js-rop-chk" data-rop-idx="' + idx + '">' : '<span style="width:17px"></span>') +
+        (hasAudio ? '<input type="checkbox" class="js-rop-chk" data-rop-idx="' + idx + '"' + (preselectAllAudio ? ' checked' : '') + '>' : '<span style="width:17px"></span>') +
         '<div>' +
         '<div><b>' + K.esc(c.dateTimeStr || c.dateStr || "") + '</b> · ' + durTxt + ' · <span class="muted small">' + K.esc(dirLbl) + '</span> ' +
         '<span class="src-badge ' + (isMango ? "mango" : "mz") + '">' + (isMango ? "Mango" : "МЗ") + '</span></div>' +
@@ -4318,24 +4777,44 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
         '</div>';
       listEl.appendChild(row);
     });
+    updateRopAuditBtn();
   }
 
-  $("ropRefreshBtn").addEventListener("click", function () { loadRopCalls(true); });
-  ["ropDays", "ropProject", "ropManager", "ropStatus"].forEach(function (id) {
-    $(id).addEventListener("change", function () { loadRopCalls(false); });
-  });
-  $("ropCallsList").addEventListener("change", function (e) {
-    if (e.target.classList.contains("js-rop-chk")) updateRopAuditBtn();
-  });
-  $("ropCallsList").addEventListener("click", async function (e) {
-    var playBtn = e.target.closest("[data-rop-play]");
-    if (!playBtn) return;
-    var idx = parseInt(playBtn.getAttribute("data-rop-play"), 10);
-    var c = rop.calls[idx];
+  function selectFirstRopAudio(limit) {
+    var count = 0;
+    document.querySelectorAll("#ropCallsList .js-rop-chk").forEach(function (chk) {
+      if (limit === 0) { chk.checked = false; return; }
+      if (count < limit) { chk.checked = true; count++; }
+      else chk.checked = false;
+    });
+    updateRopAuditBtn();
+  }
+
+  async function ensureRopFilesUploaded(chosenCalls, statusPrefix) {
+    var sorted = chosenCalls.slice().sort(function (a, b) { return (a.startTs || 0) - (b.startTs || 0); });
+    var missing = sorted.filter(function (c) { return !rop.uploadedCache[c.id]; });
+    var uploadedCount = sorted.length - missing.length;
+    for (var i = 0; i < missing.length; i += 2) {
+      var chunk = missing.slice(i, i + 2);
+      setRopProgress((statusPrefix || "Загружаю аудио в Gemini: ") + uploadedCount + " из " + sorted.length + "…");
+      var upRes = await api({ action: "ropUploadCallsChunk", calls: chunk });
+      (upRes.files || []).forEach(function (f, ci) {
+        var cid = f.callId || (chunk[ci] && chunk[ci].id);
+        if (cid) rop.uploadedCache[cid] = f;
+      });
+      uploadedCount += chunk.length;
+    }
+    setRopProgress((statusPrefix || "Аудио готово: ") + sorted.length + " из " + sorted.length + ".");
+    return {
+      sortedCalls: sorted,
+      files: sorted.map(function (c) { return rop.uploadedCache[c.id]; }).filter(Boolean)
+    };
+  }
+
+  async function playRopCallObject(c, btnEl) {
     if (!c) return;
-    var orig = playBtn.textContent;
-    playBtn.disabled = true;
-    playBtn.textContent = "Загрузка…";
+    var orig = btnEl ? btnEl.textContent : "";
+    if (btnEl) { btnEl.disabled = true; btnEl.textContent = "Загрузка…"; }
     $("ropErr").classList.add("hidden");
     try {
       var res = await api({ action: "ropCallAudio", call: c });
@@ -4350,51 +4829,278 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
       $("ropErr").textContent = err.message;
       $("ropErr").classList.remove("hidden");
     } finally {
-      playBtn.disabled = false;
-      playBtn.textContent = orig;
+      if (btnEl) { btnEl.disabled = false; btnEl.textContent = orig; }
     }
-  });
-  $("ropAuditBtn").addEventListener("click", async function () {
-    var chosen = [];
-    document.querySelectorAll("#ropCallsList .js-rop-chk:checked").forEach(function (chk) {
-      var idx = parseInt(chk.getAttribute("data-rop-idx"), 10);
-      if (rop.calls[idx]) chosen.push(rop.calls[idx]);
-    });
+  }
+
+  async function runRopAuditOnCalls(chosen) {
     if (!chosen.length) return;
-    var btn = $("ropAuditBtn");
-    btn.disabled = true;
-    btn.textContent = "Делаю аудит…";
+    if (chosen.length > 15 && !confirm("Выбрано " + chosen.length + " записей. Загрузка и анализ могут занять несколько минут. Продолжить?")) return;
     $("ropErr").classList.add("hidden");
+    setRopBusy(true);
     try {
+      var prep = await ensureRopFilesUploaded(chosen, "Загрузка аудио в Gemini: ");
+      if (!prep.files.length) throw new Error("Не удалось загрузить аудиозаписи.");
+      setRopProgress("Ника слушает " + prep.files.length + " " + K.plural(prep.files.length, "запись", "записи", "записей") + " и отвечает на запрос…");
       var proj = $("ropProject").value;
       var pId = (proj === "coolshake" || proj === "perec") ? proj : state.project.id;
+      var stVal = $("ropStage").value || "auto";
+      var qText = ($("ropQuery").value || "").trim();
       var res = await api({
         action: "ropBatchAudit",
-        calls: chosen,
+        files: prep.files,
         project: pId,
         projectName: PROJECT_NAMES[pId] || state.project.name,
-        stage: "pzm"
+        stage: stVal,
+        query: qText
       });
-      rop.auditData = res;
-      $("ropAuditBody").innerHTML = K.renderBatchHtml(res.analysis, {
+      var callMetas = prep.files.map(function (f) { return f.callMeta || {}; });
+      var stageLabel = stVal === "auto" ? "Авто (по ВОРОНКЕ)" : (STAGE_NAMES[stVal] ? STAGE_NAMES[stVal].s : "ПЗМ");
+      rop.auditData = Object.assign({}, res, { calls: prep.sortedCalls });
+      rop.auditMeta = {
         date: new Date().toLocaleDateString("ru-RU"),
+        project: PROJECT_NAMES[pId] || state.project.name,
         projectName: PROJECT_NAMES[pId] || state.project.name,
-        stageName: "ПЗМ",
-        filesCount: chosen.length
-      });
+        stageName: stageLabel,
+        filesCount: prep.files.length,
+        query: qText,
+        callMetas: callMetas
+      };
+      $("ropAuditBody").innerHTML = K.renderBatchHtml(res.analysis, rop.auditMeta);
       $("ropAuditWrap").classList.remove("hidden");
       $("ropAuditWrap").scrollIntoView({ behavior: "smooth", block: "start" });
+      setRopProgress("");
     } catch (err) {
+      setRopProgress("");
       $("ropErr").textContent = err.message;
       $("ropErr").classList.remove("hidden");
     } finally {
-      updateRopAuditBtn();
+      setRopBusy(false);
+    }
+  }
+
+  async function runRopTranscriptsExport(chosen) {
+    if (!chosen.length) return;
+    if (chosen.length > 15 && !confirm("Выбрано " + chosen.length + " записей для расшифровки. Продолжить?")) return;
+    $("ropErr").classList.add("hidden");
+    setRopBusy(true);
+    try {
+      var prep = await ensureRopFilesUploaded(chosen, "Подготовка аудио для расшифровки: ");
+      var items = [];
+      for (var i = 0; i < prep.files.length; i++) {
+        setRopProgress("Расшифровываю звонок " + (i + 1) + " из " + prep.files.length + "…");
+        var f = prep.files[i];
+        var tr = await api({ action: "transcript", mode: "single", file: f });
+        items.push({ call: prep.sortedCalls[i], text: tr.text || "" });
+      }
+      var proj = $("ropProject").value;
+      var pId = (proj === "coolshake" || proj === "perec") ? proj : state.project.id;
+      var fullText = K.formatBatchTranscripts(items, {
+        date: new Date().toLocaleDateString("ru-RU"),
+        projectName: PROJECT_NAMES[pId] || state.project.name,
+        query: ($("ropQuery").value || "").trim()
+      });
+      rop.transcriptText = fullText;
+      $("ropTranscriptText").textContent = fullText;
+      $("ropTranscriptWrap").classList.remove("hidden");
+      downloadTextFile("Расшифровки_звонков_" + mskIsoDate(0) + ".txt", fullText, "text/plain;charset=utf-8");
+      setRopProgress("Готово: расшифровано " + items.length + " " + K.plural(items.length, "звонок", "звонка", "звонков") + ".");
+    } catch (err) {
+      setRopProgress("");
+      $("ropErr").textContent = err.message;
+      $("ropErr").classList.remove("hidden");
+    } finally {
+      setRopBusy(false);
+    }
+  }
+
+  $("ropDateFrom").addEventListener("change", checkRopDateWarning);
+  $("ropDateTo").addEventListener("change", checkRopDateWarning);
+  document.querySelectorAll("[data-rop-date]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var v = btn.getAttribute("data-rop-date");
+      var today = mskIsoDate(0);
+      $("ropDateTo").value = today;
+      if (v === "today") $("ropDateFrom").value = today;
+      else if (v === "month") $("ropDateFrom").value = today.slice(0, 8) + "01";
+      else $("ropDateFrom").value = mskIsoDate(Math.max(0, Number(v) - 1));
+      checkRopDateWarning();
+    });
+  });
+  document.querySelectorAll("[data-rop-q]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      $("ropQuery").value = btn.getAttribute("data-rop-q") || "";
+      $("ropQuery").focus();
+    });
+  });
+
+  $("ropMgrTrigger").addEventListener("click", function (e) {
+    e.stopPropagation();
+    var dd = $("ropMgrDropdown");
+    var open = dd.classList.toggle("hidden");
+    $("ropMgrTrigger").setAttribute("aria-expanded", String(!open));
+    if (!open) $("ropMgrSearch").focus();
+  });
+  $("ropMgrDropdown").addEventListener("click", function (e) { e.stopPropagation(); });
+  document.addEventListener("click", function (e) {
+    if (!$("ropMgrBox").contains(e.target)) {
+      $("ropMgrDropdown").classList.add("hidden");
+      $("ropMgrTrigger").setAttribute("aria-expanded", "false");
+    }
+  });
+  $("ropMgrSearch").addEventListener("input", renderRopManagersPicker);
+  $("ropMgrList").addEventListener("change", function (e) {
+    var m = e.target.getAttribute("data-rop-mgr");
+    if (!m) return;
+    if (e.target.checked) {
+      if (rop.selectedManagers.indexOf(m) === -1) rop.selectedManagers.push(m);
+    } else {
+      rop.selectedManagers = rop.selectedManagers.filter(function (x) { return x !== m; });
+    }
+    renderRopManagersPicker();
+  });
+  $("ropMgrChips").addEventListener("click", function (e) {
+    var rm = e.target.getAttribute("data-rm-mgr");
+    if (!rm) return;
+    rop.selectedManagers = rop.selectedManagers.filter(function (x) { return x !== rm; });
+    renderRopManagersPicker();
+  });
+  $("ropMgrSelectAll").addEventListener("click", function () {
+    $("ropMgrList").querySelectorAll("[data-rop-mgr]").forEach(function (chk) {
+      var m = chk.getAttribute("data-rop-mgr");
+      if (m && rop.selectedManagers.indexOf(m) === -1) rop.selectedManagers.push(m);
+    });
+    renderRopManagersPicker();
+  });
+  $("ropMgrClear").addEventListener("click", function () {
+    rop.selectedManagers = [];
+    renderRopManagersPicker();
+  });
+
+  $("ropFindBtn").addEventListener("click", function () { loadRopCalls({ refresh: false }).catch(function () {}); });
+  $("ropSyncBtn").addEventListener("click", function () { loadRopCalls({ refresh: true }).catch(function () {}); });
+  $("ropCsvBtn").addEventListener("click", async function () {
+    $("ropErr").classList.add("hidden");
+    var btn = $("ropCsvBtn");
+    var orig = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "Готовлю CSV…";
+    try {
+      var list = (rop.loaded && rop.calls.length >= rop.totalMatched) ? rop.calls : null;
+      if (!list) {
+        var res = await api(Object.assign({ action: "ropCalls", exportMode: true, limit: 5000, refresh: false }, currentRopFilters()));
+        list = res.calls || [];
+      }
+      if (!list.length) {
+        $("ropErr").textContent = "Нет звонков для выгрузки по текущим фильтрам.";
+        $("ropErr").classList.remove("hidden");
+        return;
+      }
+      var csv = K.callsToCsv(list, PROJECT_NAMES);
+      downloadTextFile("Звонки_и_лиды_" + mskIsoDate(0) + ".csv", csv, "text/csv;charset=utf-8");
+      flash(btn, "Скачано (" + list.length + ") ✓");
+    } catch (e) {
+      $("ropErr").textContent = e.message;
+      $("ropErr").classList.remove("hidden");
+    } finally {
+      btn.disabled = false;
+      if (btn.textContent === "Готовлю CSV…") btn.textContent = orig;
+    }
+  });
+
+  $("ropSel5").addEventListener("click", function () { selectFirstRopAudio(5); });
+  $("ropSel10").addEventListener("click", function () { selectFirstRopAudio(10); });
+  $("ropSelAll").addEventListener("click", function () { selectFirstRopAudio(15); });
+  $("ropSelNone").addEventListener("click", function () { selectFirstRopAudio(0); });
+
+  $("ropCallsList").addEventListener("change", function (e) {
+    if (e.target.classList.contains("js-rop-chk")) updateRopAuditBtn();
+  });
+  $("ropCallsList").addEventListener("click", function (e) {
+    var playBtn = e.target.closest("[data-rop-play]");
+    if (!playBtn) return;
+    var idx = parseInt(playBtn.getAttribute("data-rop-play"), 10);
+    playRopCallObject(rop.calls[idx], playBtn);
+  });
+
+  $("ropAuditBtn").addEventListener("click", function () {
+    runRopAuditOnCalls(selectedRopCalls());
+  });
+  $("ropTranscriptBtn").addEventListener("click", function () {
+    runRopTranscriptsExport(selectedRopCalls());
+  });
+  $("ropAutoListenBtn").addEventListener("click", async function () {
+    try {
+      var st = $("ropStatus").value;
+      var autoStatus = (st === "all" || st === "missed") ? "60plus" : st;
+      var res = await loadRopCalls({
+        limit: 10,
+        refresh: false,
+        preselectAllAudio: true,
+        filterOverride: { hasAudioOnly: true, status: autoStatus }
+      });
+      if ((!res.calls || !res.calls.length) && autoStatus === "60plus") {
+        res = await loadRopCalls({
+          limit: 10,
+          refresh: false,
+          preselectAllAudio: true,
+          filterOverride: { hasAudioOnly: true, status: "answered" }
+        });
+      }
+      var picked = (rop.calls || []).filter(ropHasAudio).slice(0, 10);
+      if (!picked.length) return;
+      await runRopAuditOnCalls(picked);
+    } catch (e) {}
+  });
+
+  $("ropAuditBody").addEventListener("click", function (e) {
+    var playBtn = e.target.closest("[data-play-track]");
+    if (playBtn && rop.auditData && rop.auditData.calls) {
+      var idx = parseInt(playBtn.getAttribute("data-play-track"), 10);
+      playRopCallObject(rop.auditData.calls[idx], playBtn);
+      return;
+    }
+    var copyBtn = e.target.closest("[data-copy-rop]");
+    if (copyBtn && rop.auditData && rop.auditData.analysis) {
+      copyText(K.batchRopComment(rop.auditData.analysis, rop.auditMeta || { project: state.project.name }), copyBtn);
     }
   });
   $("ropAuditCopyBtn").addEventListener("click", function () {
     if (rop.auditData && rop.auditData.analysis) {
-      copyText(K.batchRopComment(rop.auditData.analysis, { project: state.project.name }), $("ropAuditCopyBtn"));
+      copyText(K.batchRopComment(rop.auditData.analysis, rop.auditMeta || { project: state.project.name }), $("ropAuditCopyBtn"));
     }
+  });
+  $("ropAuditPdfBtn").addEventListener("click", function () {
+    if (!rop.auditData || !rop.auditData.analysis) return;
+    var m = rop.auditMeta || {};
+    exportElementToPdf({
+      bodyEl: $("ropAuditBody"),
+      btn: $("ropAuditPdfBtn"),
+      title: m.query ? "Ответ на запрос по прослушке" : "Сквозной аудит звонков (РОП)",
+      projectName: m.projectName || state.project.name,
+      stageName: m.stageName || "",
+      date: m.date || new Date().toLocaleDateString("ru-RU"),
+      pdfName: "Прослушка_РОП_" + mskIsoDate(0) + ".pdf"
+    });
+  });
+  $("ropAuditMdBtn").addEventListener("click", function () {
+    if (!rop.auditData || !rop.auditData.analysis) return;
+    var md = K.batchToMarkdown(rop.auditData.analysis, rop.auditMeta || {});
+    downloadTextFile("Прослушка_РОП_" + mskIsoDate(0) + ".md", md, "text/markdown;charset=utf-8");
+  });
+  $("ropAuditTrBtn").addEventListener("click", function () {
+    if (rop.transcriptText) {
+      downloadTextFile("Расшифровки_звонков_" + mskIsoDate(0) + ".txt", rop.transcriptText, "text/plain;charset=utf-8");
+      return;
+    }
+    var calls = (rop.auditData && rop.auditData.calls && rop.auditData.calls.length) ? rop.auditData.calls : selectedRopCalls();
+    runRopTranscriptsExport(calls);
+  });
+  $("ropTrCopyBtn").addEventListener("click", function () {
+    if (rop.transcriptText) copyText(rop.transcriptText, $("ropTrCopyBtn"));
+  });
+  $("ropTrDownloadBtn").addEventListener("click", function () {
+    if (rop.transcriptText) downloadTextFile("Расшифровки_звонков_" + mskIsoDate(0) + ".txt", rop.transcriptText, "text/plain;charset=utf-8");
   });
 
   // ================================================================ КОМАНДА И ДОСТУПЫ (АДМИН)
