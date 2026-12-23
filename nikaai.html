@@ -358,10 +358,51 @@
   .sheet-r-box { margin-top: 14px; border: 1px solid var(--line); border-radius: 14px; padding: 12px; background: var(--field); }
   .sheet-old-r { margin: 8px 0 0; padding: 10px; border-radius: 10px; background: var(--card); border: 1px solid var(--line); font-family: inherit; font-size: 12px; white-space: pre-wrap; max-height: 180px; overflow: auto; color: var(--muted); }
 
+  /* ---------- пользователь в шапке, команда и контроль звонков ---------- */
+  .top-right { margin-left: auto; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .top-right .project { margin-left: 0; }
+  .user-bar { display: inline-flex; align-items: center; gap: 8px; padding: 4px 6px 4px 12px; border-radius: 35px;
+    border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.07); font-size: 13px; }
+  .user-chip { font-weight: 600; color: var(--on-dark); max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .user-chip small { color: var(--on-dark-muted); font-weight: 500; margin-left: 4px; }
+  .logout-btn { border: 0; background: rgba(255,255,255,.12); color: var(--on-dark); border-radius: 25px; padding: 5px 12px;
+    font-size: 12px; font-weight: 700; cursor: pointer; }
+  .logout-btn:hover { background: rgba(255,255,255,.22); }
+  @media (max-width: 620px) { .user-chip { max-width: 120px; } }
+
+  .seg-modes-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @media (max-width: 720px) { .seg-modes-3 { grid-template-columns: 1fr; } }
+  .sep-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .sep-tabs button { padding: 7px 14px; border-radius: 20px; border: 1px solid var(--line); background: var(--field); cursor: pointer; font-size: 13px; font-weight: 600; }
+  .sep-tabs button.on { background: var(--grad); color: #fff; border-color: transparent; }
+
+  .rop-filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 12px; align-items: end; }
+  @media (max-width: 720px) { .rop-filters { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 460px) { .rop-filters { grid-template-columns: 1fr; } }
+  .rop-list { display: grid; gap: 10px; margin-top: 14px; }
+  .rop-row { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; background: var(--field);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .rop-row-main { display: flex; align-items: flex-start; gap: 10px; flex: 1; min-width: 220px; }
+  .rop-row-main input[type=checkbox] { width: 17px; height: 17px; accent-color: var(--accent); margin-top: 3px; flex: none; }
+  .rop-row-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .rop-player-box { margin-top: 12px; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; background: var(--field); }
+
+  .team-list { display: grid; gap: 12px; margin-top: 14px; }
+  .team-card { border: 1px solid var(--line); border-radius: 16px; padding: 16px; background: var(--field); }
+  .team-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .team-badges { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .perm-grid { display: flex; gap: 10px 16px; flex-wrap: wrap; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .perm-grid .check { font-size: 13px; }
+  .team-fields { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+  @media (max-width: 720px) { .team-fields { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 460px) { .team-fields { grid-template-columns: 1fr; } }
+  .invite-box { margin-top: 14px; border: 1px solid var(--green); background: var(--green-soft); border-radius: 14px; padding: 14px; font-size: 13px; }
+  .invite-box pre { margin: 8px 0 0; white-space: pre-wrap; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; background: var(--card); padding: 10px; border-radius: 10px; border: 1px solid var(--line); }
+
   @media print {
     @page { size: A4 portrait; margin: 10mm 12mm; }
     body { background: #fff !important; color: #101010 !important; font-size: 13px !important; }
-    header.top, #callInput, #sheetPreviewBox, .r-actions, #stageSeg, .actions, #gate, #tab-contract, #tab-base { display: none !important; }
+    header.top, #callInput, #sheetPreviewBox, .r-actions, #stageSeg, .actions, #gate, #tab-contract, #tab-rop, #tab-team { display: none !important; }
     .wrap { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
     .card { box-shadow: none !important; border: 1px solid #ddd !important; margin-top: 10px !important; break-inside: avoid; page-break-inside: avoid; }
     .obj, .call-card, .ans, .need, blockquote, li, .sys-err-item, .stitch-banner { break-inside: avoid; page-break-inside: avoid; }
@@ -385,25 +426,32 @@
         <path d="M50 9l1.6 3.4L55 14l-3.4 1.6L50 19l-1.6-3.4L45 14l3.4-1.6z" fill="#fff"/>
       </svg>
       <div class="brand">Nika <span class="ai">AI</span><small>помощник продаж франшиз</small></div>
-      <div class="project">
-        <button class="fb-btn" id="fbBtn" type="button" aria-haspopup="true" aria-expanded="false" title="Выбрать франшизу">
-          <span class="fb-mark">FB</span>
-          <span class="fb-name" id="fbName">Перец жгучие туры</span>
-          <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </button>
-        <div class="fb-menu hidden" id="fbMenu" role="menu">
-          <div class="h">Франшизы</div>
-          <button type="button" role="menuitemradio" aria-checked="true" data-project="perec">Перец жгучие туры <span class="tick">✓</span></button>
-          <button type="button" role="menuitemradio" aria-checked="false" data-project="coolshake">Cool Shake <span class="tick hidden">✓</span></button>
-          <button type="button" role="menuitemradio" aria-checked="false" data-project="shifu">ШИФУ УЧИТ <span class="tick hidden">✓</span></button>
-          <button type="button" disabled>Другие франшизы — скоро</button>
+      <div class="top-right">
+        <div class="user-bar hidden" id="userBar">
+          <span class="user-chip" id="userChip"></span>
+          <button type="button" class="logout-btn" id="logoutBtn">Выйти</button>
+        </div>
+        <div class="project">
+          <button class="fb-btn" id="fbBtn" type="button" aria-haspopup="true" aria-expanded="false" title="Выбрать франшизу">
+            <span class="fb-mark">FB</span>
+            <span class="fb-name" id="fbName">Перец жгучие туры</span>
+            <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="fb-menu hidden" id="fbMenu" role="menu">
+            <div class="h">Франшизы</div>
+            <button type="button" role="menuitemradio" aria-checked="true" data-project="perec">Перец жгучие туры <span class="tick">✓</span></button>
+            <button type="button" role="menuitemradio" aria-checked="false" data-project="coolshake">Cool Shake <span class="tick hidden">✓</span></button>
+            <button type="button" role="menuitemradio" aria-checked="false" data-project="shifu">ШИФУ УЧИТ <span class="tick hidden">✓</span></button>
+            <button type="button" disabled>Другие франшизы — скоро</button>
+          </div>
         </div>
       </div>
     </div>
     <nav class="tabs" id="tabs">
       <button data-tab="call" class="on">Анализ звонка</button>
       <button data-tab="contract">Договор</button>
-      <button data-tab="base">База продажника <span class="soon">скоро</span></button>
+      <button data-tab="rop" class="hidden">Контроль звонков</button>
+      <button data-tab="team" class="hidden">Команда и доступы</button>
     </nav>
   </div>
 </header>
@@ -412,8 +460,12 @@
   <!-- Вход -->
   <section id="gate" class="gate card hidden">
     <h2>Вход для команды</h2>
-    <p class="sub">Введите код доступа команды — он открывает договоры и анализ звонков.</p>
-    <label class="f"><span>Код доступа</span><input id="code" type="password" autocomplete="current-password"></label>
+    <p class="sub">Введите персональный логин и пароль сотрудника.</p>
+    <div class="grid" style="grid-template-columns:1fr;gap:12px">
+      <label class="f"><span>Логин</span><input id="loginUser" type="text" autocomplete="username" placeholder="например, nikolay"></label>
+      <label class="f"><span>Пароль</span><input id="loginPass" type="password" autocomplete="current-password"></label>
+      <label class="check"><input id="rememberMe" type="checkbox" checked> <span>Запомнить меня на 30 дней</span></label>
+    </div>
     <div class="actions"><button class="btn primary" id="login">Войти</button><span id="gateMsg" class="muted"></span></div>
   </section>
 
@@ -422,6 +474,7 @@
     <div class="franchise-chip js-franchise" id="franchiseChip">Франшиза: Перец жгучие туры</div>
     <h1 class="page-title">Договоры <span class="hl">за пару минут</span></h1>
     <p class="page-sub" id="contractSub">Заполните данные клиента — Nika AI соберёт готовые .docx с подписью и печатью.</p>
+    <div class="note info hidden" id="tplStatus">Загружаю шаблоны договоров с Google Диска…</div>
     <div class="card">
       <h2>Комплект договоров</h2>
       <p class="sub" id="kitSub">Выберите формат и режим — Nika AI подберёт нужные шаблоны.</p>
@@ -531,12 +584,12 @@
         <button type="button" data-src="lid">По LID из таблицы</button>
       </div>
       <div id="fileSourceBox">
-        <p class="sub">mp3, m4a, wav, ogg — до 2 часов на файл. Можно загрузить один звонок, несколько частей прерванного разговора для склейки или серию звонков менеджера для выявления повторяющихся ошибок.</p>
+        <p class="sub">Аудио (mp3, m4a, wav, ogg) и видео (mp4, mov, webm, mkv, m4v) — до 2 часов на файл. Можно загрузить один звонок, части прерванного звонка, отдельные звонки или серию для аудита РОПа.</p>
         <label class="drop" id="drop" tabindex="0">
-          <input type="file" id="audioFile" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac,.flac,.opus,.webm" multiple hidden>
+          <input type="file" id="audioFile" accept="audio/*,video/*,.mp3,.m4a,.wav,.ogg,.aac,.flac,.opus,.webm,.mp4,.mov,.mkv,.m4v" multiple hidden>
           <svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="dg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A77BF3"/><stop offset="1" stop-color="#5468FF"/></linearGradient></defs>
             <path d="M20 26V10m0 0l-6 6m6-6l6 6M8 26v4a2 2 0 002 2h20a2 2 0 002-2v-4" fill="none" stroke="url(#dg)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <b>Перетащите аудиозаписи сюда</b>
+          <b>Перетащите аудио или видеозаписи сюда</b>
           <span>или нажмите, чтобы выбрать файлы (можно выбрать сразу несколько)</span>
         </label>
         <div class="hidden" id="pickedBox">
@@ -557,14 +610,18 @@
           </div>
           <div class="call-mode-wrap hidden" id="callModeBox">
             <div class="lbl">Режим анализа для нескольких записей</div>
-            <div class="seg seg-modes" id="callModeSeg">
+            <div class="seg seg-modes seg-modes-3" id="callModeSeg">
               <button type="button" data-m="stitch" class="on">
                 <span class="m-title">Части одного звонка</span>
                 <span class="m-sub">Склейка (сброс / перезвон)</span>
               </button>
+              <button type="button" data-m="separate">
+                <span class="m-title">Отдельные звонки</span>
+                <span class="m-sub">Свои разборы по каждому</span>
+              </button>
               <button type="button" data-m="batch">
                 <span class="m-title">Серия звонков менеджера</span>
-                <span class="m-sub">Поиск системных ошибок для РОПа</span>
+                <span class="m-sub">Системные ошибки для РОПа</span>
               </button>
             </div>
             <p class="sub m-hint" id="modeHint">Ника сама определит порядок записей (какая часть первая, какая продолжение) и сделает единый разбор диалога для CRM и встречи.</p>
@@ -572,7 +629,7 @@
         </div>
       </div>
       <div class="hidden" id="lidSourceBox">
-        <p class="sub">Введите один номер <b>LID</b> или несколько LID построчно — Ника найдёт звонки ≥ 60 сек в Mango Office и «Моих Звонках» от даты лида, сделает полный разбор и подготовит безопасный предпросмотр для записи в таблицу <b>ВОРОНКА</b>.</p>
+        <p class="sub">Введите один номер <b>LID</b> или несколько LID построчно — Ника найдёт звонки ≥ 60 сек в Mango Office и «Моих Звонках» от даты лида, сделает разбор и подготовит безопасный предпросмотр для записи в таблицу <b>ВОРОНКА</b>.</p>
         <div class="note warn hidden" id="lidProjWarn">Поиск по LID из таблицы подключён для проектов «Перец» и Cool Shake. Переключите проект в меню <b>FB</b> или загрузите аудиофайлы вручную.</div>
         <label class="f"><span>LID из таблицы <i>— один или список через перенос строки / запятую</i></span>
           <textarea class="in" id="lidInput" rows="2" placeholder="Например: 131609"></textarea></label>
@@ -584,7 +641,8 @@
         <div class="lid-card hidden" id="lidSingleCard">
           <div id="lidSingleBody"></div>
           <div class="actions hidden" id="lidAnalyzeRow" style="margin-top:14px">
-            <button class="btn primary" type="button" id="lidAnalyzeBtn">Проанализировать выбранные</button>
+            <button class="btn primary" type="button" id="lidAnalyzeBtn">Сделать разбор</button>
+            <button class="btn" type="button" id="lidCrmBtn">Заполнить CRM</button>
           </div>
         </div>
         <div class="lid-queue-card hidden" id="lidQueueCard">
@@ -601,7 +659,8 @@
         <textarea class="in" id="callNote" rows="3" placeholder="Например: заявка с каталога франшиз, клиент из Казани, на ПСМ будет муж"></textarea></label>
       <div class="note info" id="kbLine">База знаний: проверяю папку на Диске…</div>
       <div class="actions" id="fileAnalyzeActions">
-        <button class="btn primary" id="analyze" disabled>Проанализировать</button>
+        <button class="btn primary" id="analyze" disabled>Сделать разбор</button>
+        <button class="btn" type="button" id="crmFillBtn" disabled>Заполнить CRM</button>
         <span class="muted" id="callMsg"></span>
       </div>
       <ol class="steps-p hidden" id="steps">
@@ -622,9 +681,10 @@
           <button class="btn sm" id="newCall">Новый звонок</button>
         </div>
       </div>
+      <div class="sep-tabs hidden" id="sepTabs"></div>
       <div id="resBody"></div>
       <div id="sheetPreviewBox" class="hidden"></div>
-      <div class="card">
+      <div class="card" id="trCard">
         <h2>Расшифровка</h2>
         <p class="sub">Дословно, по репликам. Делается отдельным запросом, обычно до минуты.</p>
         <div class="actions" style="margin-top:0"><button class="btn" id="trBtn">Сделать расшифровку</button><span class="muted" id="trMsg"></span></div>
@@ -634,7 +694,111 @@
     </div>
   </section>
 
-  <section id="tab-base" class="hidden"><div class="card placeholder">База продажника появится на следующем этапе: скрипты, отработка возражений, шпаргалки.</div></section>
+  <!-- Контроль звонков (РОП) -->
+  <section id="tab-rop" class="hidden">
+    <h1 class="page-title">Контроль <span class="hl">звонков</span></h1>
+    <p class="page-sub">Быстрая лента звонков из горячего индекса за 30 дней: прослушивание, связка с ВОРОНКОЙ и аудит серии для РОПа.</p>
+    <div class="card">
+      <div class="rop-filters">
+        <label class="f"><span>Период</span>
+          <select class="in" id="ropDays">
+            <option value="1">За 24 часа</option>
+            <option value="3">За 3 дня</option>
+            <option value="7" selected>За 7 дней</option>
+            <option value="14">За 14 дней</option>
+            <option value="30">За 30 дней</option>
+          </select>
+        </label>
+        <label class="f"><span>Проект</span>
+          <select class="in" id="ropProject">
+            <option value="all">Все проекты</option>
+            <option value="perec">Перец жгучие туры</option>
+            <option value="coolshake">Cool Shake</option>
+          </select>
+        </label>
+        <label class="f"><span>Менеджер</span>
+          <select class="in" id="ropManager"><option value="">Все менеджеры</option></select>
+        </label>
+        <label class="f"><span>Статус</span>
+          <select class="in" id="ropStatus">
+            <option value="all">Все звонки</option>
+            <option value="60plus">Разговоры ≥ 60 сек</option>
+            <option value="answered">Состоялись ≥ 15 сек</option>
+            <option value="missed">Недозвоны</option>
+          </select>
+        </label>
+      </div>
+      <div class="actions" style="margin-top:14px">
+        <button class="btn primary sm" type="button" id="ropRefreshBtn">Обновить ленту</button>
+        <button class="btn sm" type="button" id="ropAuditBtn" disabled>Аудит серии (РОП)</button>
+        <span class="muted small" id="ropMeta">Нажмите «Обновить ленту» или откройте вкладку для загрузки.</span>
+      </div>
+      <div class="rop-player-box hidden" id="ropPlayerBox">
+        <div class="small" style="font-weight:700;margin-bottom:6px" id="ropPlayerTitle">—</div>
+        <audio id="ropPlayer" controls preload="metadata"></audio>
+      </div>
+      <div class="note err hidden" id="ropErr"></div>
+      <div class="rop-list" id="ropCallsList"></div>
+    </div>
+    <div class="hidden" id="ropAuditWrap">
+      <div class="r-top">
+        <h2 class="page-title">Аудит серии <span class="hl">(РОП)</span></h2>
+        <div class="r-actions"><button class="btn sm" type="button" id="ropAuditCopyBtn">Копировать для РОПа</button></div>
+      </div>
+      <div id="ropAuditBody"></div>
+    </div>
+  </section>
+
+  <!-- Команда и доступы (Админ) -->
+  <section id="tab-team" class="hidden">
+    <h1 class="page-title">Команда <span class="hl">и доступы</span></h1>
+    <p class="page-sub">Управление сотрудниками, ролями, галками прав, привязкой к АТС и включением Авто-CRM.</p>
+    <div class="card">
+      <h2>Добавить сотрудника</h2>
+      <p class="sub">Логин и пароль сгенерируются сразу — приглашение можно скопировать в один клик.</p>
+      <div class="team-fields">
+        <label class="f"><span>Имя и фамилия</span><input type="text" id="newTeamName" placeholder="Иван Иванов"></label>
+        <label class="f"><span>Логин (латиница)</span><input type="text" id="newTeamLogin" placeholder="ivan"></label>
+        <label class="f"><span>Роль</span>
+          <select class="in" id="newTeamRole">
+            <option value="manager">Менеджер</option>
+            <option value="rop">РОП / Админ</option>
+          </select>
+        </label>
+        <label class="f"><span>Email в Моих Звонках</span><input type="text" id="newTeamMz" placeholder="ivan@fb.ru"></label>
+      </div>
+      <div class="team-fields" style="margin-top:10px">
+        <label class="f"><span>Доб. номер Mango</span><input type="text" id="newTeamExt" placeholder="105"></label>
+        <label class="f"><span>Инициалы для CRM</span><input type="text" id="newTeamInit" placeholder="ии"></label>
+        <div style="grid-column:span 2;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-top:18px">
+          <label class="check"><input type="checkbox" id="newTeamAutoCrm" checked> <span>Авто-CRM</span></label>
+          <label class="check"><input type="checkbox" id="newTeamContracts" checked> <span>Договор</span></label>
+          <label class="check"><input type="checkbox" id="newTeamAnalyze" checked> <span>Анализ</span></label>
+          <label class="check"><input type="checkbox" id="newTeamViewAll"> <span>Контроль</span></label>
+          <label class="check"><input type="checkbox" id="newTeamAdmin"> <span>Админ</span></label>
+        </div>
+      </div>
+      <div class="actions" style="margin-top:14px">
+        <button class="btn primary sm" type="button" id="teamCreateBtn">Создать сотрудника</button>
+        <span class="muted small" id="teamCreateMsg"></span>
+      </div>
+      <div class="invite-box hidden" id="teamInviteBox">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <b>Доступ создан — отправьте сотруднику:</b>
+          <button class="btn sm" type="button" id="teamCopyInviteBtn">Скопировать приглашение</button>
+        </div>
+        <pre id="teamInviteText"></pre>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h">
+        <h2>Сотрудники</h2>
+        <button class="btn sm" type="button" id="teamReloadBtn">Обновить список</button>
+      </div>
+      <div class="note err hidden" id="teamErr"></div>
+      <div class="team-list" id="teamList"></div>
+    </div>
+  </section>
 </main>
 
 <script>
@@ -1272,11 +1436,19 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
   var LAME_URL = "https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js";
   var NATIVE = { mp3: "audio/mp3", m4a: "audio/m4a", wav: "audio/wav", ogg: "audio/ogg", oga: "audio/ogg", aac: "audio/aac",
     flac: "audio/flac", opus: "audio/opus", webm: "audio/webm" };
+  var VIDEO_EXTS = { mp4: 1, mov: 1, webm: 1, mkv: 1, m4v: 1, avi: 1 };
 
   // ---------------------------------------------------------------- формат файла
   function ext(name) { var m = String(name || "").match(/\.([a-z0-9]+)$/i); return m ? m[1].toLowerCase() : ""; }
+  function isVideoName(name, type) {
+    var e = ext(name), t = String(type || "").toLowerCase();
+    if (/^video\//i.test(t)) return true;
+    if (/^audio\//i.test(t) && (e === "webm" || e === "mp4")) return false;
+    return !!VIDEO_EXTS[e];
+  }
   /** MIME, понятный Gemini, или "" если формат не из списка. */
   function mimeFor(name, type) {
+    if (isVideoName(name, type)) return ""; // видео всегда перекодируем в лёгкое аудио mp3
     var e = ext(name), t = String(type || "").toLowerCase();
     if (NATIVE[e]) return NATIVE[e];
     if (t === "audio/mpeg" || t === "audio/mp3") return "audio/mp3";
@@ -1285,8 +1457,10 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
     return "";
   }
   /** Нужно ли сжимать запись перед отправкой. */
-  function needsTranscode(name, type, size) { return !mimeFor(name, type) || size > SEND_AS_IS_MAX; }
-  function isAudioName(name, type) { return /^audio\//i.test(type || "") || !!NATIVE[ext(name)] || /\.(amr|3gp|wma|aiff?)$/i.test(name || ""); }
+  function needsTranscode(name, type, size) { return isVideoName(name, type) || !mimeFor(name, type) || size > SEND_AS_IS_MAX; }
+  function isAudioName(name, type) {
+    return /^audio\//i.test(type || "") || isVideoName(name, type) || !!NATIVE[ext(name)] || /\.(amr|3gp|wma|aiff?)$/i.test(name || "");
+  }
 
   function fmtSize(b) { return b >= MB ? (b / MB).toFixed(b >= 10 * MB ? 0 : 1).replace(".", ",") + " МБ" : Math.max(1, Math.round(b / 1024)) + " КБ"; }
   function fmtDur(s) {
@@ -1322,7 +1496,14 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
     var progress = onProgress || function () {};
     return loadScript(LAME_URL)
       .then(function () { return file.arrayBuffer(); })
-      .then(function (ab) { progress(0.02); return decode16k(ab); })
+      .then(function (ab) {
+        progress(0.02);
+        return decode16k(ab).catch(function () {
+          throw new Error(isVideoName(file.name, file.type)
+            ? "Не удалось извлечь звук из видео «" + file.name + "» — попробуйте mp4/mov или конвертируйте в mp3."
+            : "Не удалось декодировать аудиофайл «" + file.name + "».");
+        });
+      })
       .then(async function (buf) {
         var n = buf.length, chans = [], c;
         for (c = 0; c < buf.numberOfChannels; c++) chans.push(buf.getChannelData(c));
@@ -1969,12 +2150,45 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
     return writes;
   }
 
+  function renderCrmOnlyHtml(data, o) {
+    data = data || {};
+    o = o || {};
+    var a = data.analysis || {};
+    var fields = data.sheet || {};
+    var who = [fields.C, fields.F].filter(Boolean).join(", ") || "Клиент";
+    var h = [];
+    h.push('<div class="card r-client">');
+    h.push('<div class="r-badges">' +
+      '<span class="pill">Быстрое заполнение CRM</span>' +
+      (data.call_outcome ? '<span class="pill">' + esc(cap(data.call_outcome)) + '</span>' : '') +
+      (o.stageName ? '<span class="pill">' + esc(o.stageName) + '</span>' : '') +
+      '</div>');
+    h.push('<div class="card-h"><h2>' + esc(who) + '</h2><button class="btn sm" type="button" data-copy-crm>Скопировать для CRM</button></div>');
+    if (str(a.summary)) h.push('<p class="r-lead" style="margin-top:10px">' + esc(a.summary) + '</p>');
+    if (str(data.refusal_reason)) {
+      h.push('<div class="note warn" style="margin-top:10px"><b>Причина отказа/паузы:</b> ' + esc(data.refusal_reason) + '</div>');
+    }
+    if (!data.lead) {
+      h.push('<dl class="kv" style="margin-top:12px">');
+      SHEET_FIELDS.forEach(function (fd) {
+        var val = str(fields[fd.col]);
+        if (!val) return;
+        h.push('<div><dt>' + esc(fd.col + ' · ' + fd.label) + '</dt><dd>' + esc(val) + '</dd></div>');
+      });
+      h.push('</dl>');
+    }
+    h.push('</div>');
+    return h.join("");
+  }
+
   var api = {
     SEND_AS_IS_MAX: SEND_AS_IS_MAX, SEND_MAX: SEND_MAX, MAX_SECONDS: MAX_SECONDS, LAME_URL: LAME_URL,
     SHEET_FIELDS: SHEET_FIELDS,
-    mimeFor: mimeFor, needsTranscode: needsTranscode, isAudioName: isAudioName, fmtSize: fmtSize, fmtDur: fmtDur, plural: plural,
+    mimeFor: mimeFor, needsTranscode: needsTranscode, isAudioName: isAudioName, isVideoName: isVideoName,
+    fmtSize: fmtSize, fmtDur: fmtDur, plural: plural,
     transcode: transcode, blobToBase64: blobToBase64, toMarkdown: toMarkdown, batchToMarkdown: batchToMarkdown,
-    renderHtml: renderHtml, renderBatchHtml: renderBatchHtml, crmComment: crmComment, batchRopComment: batchRopComment, esc: esc,
+    renderHtml: renderHtml, renderBatchHtml: renderBatchHtml, renderCrmOnlyHtml: renderCrmOnlyHtml,
+    crmComment: crmComment, batchRopComment: batchRopComment, esc: esc,
     parseLidList: parseLidList, mergeLeadCalls: mergeLeadCalls, renderLeadCallsHtml: renderLeadCallsHtml, renderSheetPreviewHtml: renderSheetPreviewHtml, collectSheetWrites: collectSheetWrites
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
@@ -1993,16 +2207,31 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
     set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
     del: function (k) { try { localStorage.removeItem(k); } catch (e) {} }
   };
+  var sstore = {
+    get: function (k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} },
+    del: function (k) { try { sessionStorage.removeItem(k); } catch (e) {} }
+  };
 
   // ---------------------------------------------------------------- состояние
-  var state = { format: "hot", mode: "online", shFormat: "1", clientType: "fl", payMode: "single", templates: null,
-    code: null, project: { id: "perec", name: "Перец жгучие туры" } };
+  var state = {
+    format: "hot", mode: "online", shFormat: "1", clientType: "fl", payMode: "single",
+    templates: null, templatesPromise: null,
+    token: null, user: null, code: null,
+    project: { id: "perec", name: "Перец жгучие туры" }
+  };
   var PROJECT_NAMES = { perec: "Перец жгучие туры", coolshake: "Cool Shake", shifu: "ШИФУ УЧИТ" };
   var clientValues = { fl: {}, ip: {}, ooo: {} };
   var payRows = [{ sum: "", date: "" }, { sum: "", date: "" }];
 
-  // ---------------------------------------------------------------- вкладки
-  var TABS = ["contract", "call", "base"];
+  // ---------------------------------------------------------------- вкладки и права
+  var TABS = ["call", "contract", "rop", "team"];
+  var TAB_PERMS = {
+    call: "canAnalyzeCalls",
+    contract: "canContracts",
+    rop: "canViewAllCalls",
+    team: "canManageTeam"
+  };
   var currentTab = TABS.indexOf(location.hash.slice(1)) !== -1 ? location.hash.slice(1) : "call";
   document.querySelectorAll("#tabs button").forEach(function (b) {
     b.addEventListener("click", function () {
@@ -2010,18 +2239,50 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
       try { history.replaceState(null, "", "#" + currentTab); } catch (e) {}
     });
   });
+  function canTab(t) {
+    if (!state.user || !state.user.perms) return t === "call" || t === "contract";
+    var pk = TAB_PERMS[t];
+    return !pk || !!state.user.perms[pk];
+  }
+  function applyUserPerms() {
+    var authed = !!(state.token || state.code);
+    $("userBar").classList.toggle("hidden", !authed);
+    if (authed && state.user) {
+      var roleLbl = state.user.isOwner ? "Владелец" : (state.user.role === "rop" ? "РОП" : "Менеджер");
+      $("userChip").innerHTML = escapeHtml(state.user.name || state.user.login) + " <small>· " + roleLbl + "</small>";
+    } else {
+      $("userChip").textContent = "";
+    }
+    document.querySelectorAll("#tabs button").forEach(function (b) {
+      var t = b.getAttribute("data-tab");
+      b.classList.toggle("hidden", authed ? !canTab(t) : (t === "rop" || t === "team"));
+    });
+    if (authed && !canTab(currentTab)) {
+      var firstAllowed = TABS.find(canTab) || "contract";
+      currentTab = firstAllowed;
+    }
+    document.querySelectorAll("#tabs button").forEach(function (x) {
+      x.classList.toggle("on", x.getAttribute("data-tab") === currentTab);
+    });
+  }
   function selectTab(t) {
+    if ((state.token || state.code) && !canTab(t)) return;
+    currentTab = t;
     document.querySelectorAll("#tabs button").forEach(function (x) { x.classList.toggle("on", x.getAttribute("data-tab") === t); });
     showTab(t);
   }
   function showTab(t) {
     currentTab = t;
-    var authed = !!state.code;
-    $("gate").classList.toggle("hidden", authed || t === "base");
-    $("tab-contract").classList.toggle("hidden", t !== "contract" || !authed);
-    $("tab-call").classList.toggle("hidden", t !== "call" || !authed);
-    $("tab-base").classList.toggle("hidden", t !== "base");
-    if (t === "call" && authed && window.__nikaCallOpen) window.__nikaCallOpen();
+    var authed = !!(state.token || state.code);
+    $("gate").classList.toggle("hidden", authed);
+    $("tab-contract").classList.toggle("hidden", t !== "contract" || !authed || !canTab("contract"));
+    $("tab-call").classList.toggle("hidden", t !== "call" || !authed || !canTab("call"));
+    $("tab-rop").classList.toggle("hidden", t !== "rop" || !authed || !canTab("rop"));
+    $("tab-team").classList.toggle("hidden", t !== "team" || !authed || !canTab("team"));
+    if (authed && t === "contract") ensureTemplatesLoaded().catch(function () {});
+    if (authed && t === "call" && window.__nikaCallOpen) window.__nikaCallOpen();
+    if (authed && t === "rop" && window.__nikaRopOpen) window.__nikaRopOpen();
+    if (authed && t === "team" && window.__nikaTeamOpen) window.__nikaTeamOpen();
   }
 
   // ---------------------------------------------------------------- кнопка FB: выбор франшизы
@@ -2072,43 +2333,134 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
       $("files").innerHTML = ""; $("errors").classList.add("hidden"); $("makeMsg").textContent = "";
       refresh();
       if (window.__nikaSyncLidProject) window.__nikaSyncLidProject();
-      if (changed && currentTab === "call" && state.code && window.__nikaCallOpen) window.__nikaCallOpen();
+      if (changed && currentTab === "call" && (state.token || state.code) && window.__nikaCallOpen) window.__nikaCallOpen();
     }
   }
   setProject(store.get("nika_project") || "perec", true);
 
-  // ---------------------------------------------------------------- вход и шаблоны
+  // ---------------------------------------------------------------- вход, сессия и ленивые шаблоны
+  function getStoredToken() {
+    return store.get("nika_token") || sstore.get("nika_token") || "";
+  }
+  function saveStoredToken(token, rememberMe) {
+    store.del("nika_token");
+    sstore.del("nika_token");
+    if (rememberMe) store.set("nika_token", token);
+    else sstore.set("nika_token", token);
+  }
+  function clearStoredToken() {
+    store.del("nika_token");
+    sstore.del("nika_token");
+    store.del("nika_code");
+  }
+
   function api(body) {
     if (!API_URL) return Promise.reject(new Error("Не указан адрес Apps Script (API_URL) в начале файла."));
-    return fetch(API_URL, { method: "POST", body: JSON.stringify(body) })
+    var payload = Object.assign({}, body);
+    if (payload.action !== "login" && payload.action !== "ping") {
+      if (state.token && !payload.token) payload.token = state.token;
+      if (state.code && !payload.code) payload.code = state.code;
+    }
+    return fetch(API_URL, { method: "POST", body: JSON.stringify(payload) })
       .then(function (r) { if (!r.ok) throw new Error("Сервер ответил " + r.status); return r.json(); })
-      .then(function (j) { if (!j.ok) throw new Error(j.error || "Ошибка сервера"); return j; });
+      .then(function (j) {
+        if (!j.ok) {
+          if (j.authError && payload.action !== "login" && payload.action !== "me") {
+            logout(j.error);
+          }
+          throw new Error(j.error || "Ошибка сервера");
+        }
+        return j;
+      });
   }
   function b64ToBytes(b64) {
     var bin = atob(b64), out = new Uint8Array(bin.length);
     for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
     return out;
   }
-  function login(code, silent) {
-    $("login").disabled = true;
-    $("gateMsg").textContent = "Загружаю шаблоны…";
-    return api({ action: "templates", code: code }).then(function (j) {
+
+  function ensureTemplatesLoaded() {
+    if (state.templates) return Promise.resolve(state.templates);
+    if (state.templatesPromise) return state.templatesPromise;
+    var stEl = $("tplStatus");
+    if (stEl) { stEl.className = "note info"; stEl.textContent = "Загружаю шаблоны договоров с Google Диска…"; stEl.classList.remove("hidden"); }
+    state.templatesPromise = api({ action: "templates" }).then(function (j) {
       var t = {};
       Object.keys(j.files || {}).forEach(function (name) { t[name] = b64ToBytes(j.files[name]); });
       if (!Object.keys(t).length) throw new Error("В папке на Диске нет шаблонов .docx");
       state.templates = t;
-      state.code = code;
-      store.set("nika_code", code);
-      $("gateMsg").textContent = "";
-      showTab(currentTab);
+      if (stEl) stEl.classList.add("hidden");
+      return t;
     }).catch(function (e) {
-      if (silent) store.del("nika_code");
+      state.templatesPromise = null;
+      if (stEl) { stEl.className = "note err"; stEl.textContent = "Шаблоны договоров: " + e.message; stEl.classList.remove("hidden"); }
+      throw e;
+    });
+    return state.templatesPromise;
+  }
+
+  function onAuthenticated(user, token) {
+    state.token = token || state.token;
+    state.user = user || null;
+    $("gateMsg").textContent = "";
+    applyUserPerms();
+    showTab(currentTab);
+  }
+
+  function logout(msg) {
+    clearStoredToken();
+    state.token = null;
+    state.user = null;
+    state.code = null;
+    state.templates = null;
+    state.templatesPromise = null;
+    if (window.__nikaResetOnLogout) window.__nikaResetOnLogout();
+    applyUserPerms();
+    $("gateMsg").textContent = msg || "";
+    showTab(currentTab);
+  }
+  $("logoutBtn").addEventListener("click", function () { logout(""); });
+
+  function login() {
+    var loginVal = $("loginUser").value.trim();
+    var passVal = $("loginPass").value;
+    var rem = $("rememberMe").checked;
+    if (!loginVal || !passVal) {
+      $("gateMsg").textContent = "Введите логин и пароль.";
+      return;
+    }
+    $("login").disabled = true;
+    $("gateMsg").textContent = "Вхожу…";
+    return api({ action: "login", login: loginVal, password: passVal, rememberMe: rem }).then(function (j) {
+      saveStoredToken(j.token, rem);
+      $("loginPass").value = "";
+      onAuthenticated(j.user, j.token);
+    }).catch(function (e) {
       $("gateMsg").textContent = e.message;
       showTab(currentTab);
     }).then(function () { $("login").disabled = false; });
   }
-  $("login").addEventListener("click", function () { login($("code").value.trim()); });
-  $("code").addEventListener("keydown", function (e) { if (e.key === "Enter") login($("code").value.trim()); });
+
+  function restoreSession() {
+    var tok = getStoredToken();
+    if (!tok) { applyUserPerms(); showTab(currentTab); return Promise.resolve(); }
+    state.token = tok;
+    $("gateMsg").textContent = "Проверяю сессию…";
+    return api({ action: "me", token: tok }).then(function (j) {
+      onAuthenticated(j.user, tok);
+    }).catch(function () {
+      clearStoredToken();
+      state.token = null;
+      state.user = null;
+      $("gateMsg").textContent = "";
+      applyUserPerms();
+      showTab(currentTab);
+    });
+  }
+
+  $("login").addEventListener("click", login);
+  $("loginUser").addEventListener("keydown", function (e) { if (e.key === "Enter") $("loginPass").focus(); });
+  $("loginPass").addEventListener("keydown", function (e) { if (e.key === "Enter") login(); });
 
   // ---------------------------------------------------------------- сегменты
   document.querySelectorAll("[data-seg]").forEach(function (seg) {
@@ -2401,7 +2753,7 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
   }
 
   var urls = [];
-  $("make").addEventListener("click", function () {
+  $("make").addEventListener("click", async function () {
     var res = C.build(collect());
     var errBox = $("errors"), files = $("files");
     files.innerHTML = ""; urls.forEach(function (u) { URL.revokeObjectURL(u); }); urls = [];
@@ -2410,6 +2762,20 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
       errBox.classList.remove("hidden");
       errBox.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
+    }
+    if (!state.templates) {
+      $("make").disabled = true;
+      $("makeMsg").textContent = "Догружаю шаблоны договоров…";
+      try { await ensureTemplatesLoaded(); }
+      catch (e) {
+        $("make").disabled = false;
+        $("makeMsg").textContent = "";
+        errBox.innerHTML = "<b>Не удалось загрузить шаблоны:</b> " + escapeHtml(e.message || String(e));
+        errBox.classList.remove("hidden");
+        return;
+      }
+      $("make").disabled = false;
+      $("makeMsg").textContent = "";
     }
     var missing = res.docs.filter(function (d) { return !state.templates || !state.templates[d.file]; }).map(function (d) { return d.file; });
     if (missing.length) {
@@ -2630,7 +2996,7 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
     });
 
     if (rejected > 0 && !added) {
-      showCallErr("Выбранные файлы не похожи на аудиозаписи. Нужны mp3, m4a, wav или ogg.");
+      showCallErr("Выбранные файлы не похожи на аудио или видеозаписи. Нужны mp3, m4a, wav, ogg, mp4, mov или webm.");
       return;
     }
 
@@ -2652,11 +3018,13 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
       $("pickedBox").classList.add("hidden");
       $("steps").classList.add("hidden");
       $("analyze").disabled = true;
+      if ($("crmFillBtn")) $("crmFillBtn").disabled = true;
       return;
     }
     drop.classList.add("hidden");
     $("pickedBox").classList.remove("hidden");
     $("analyze").disabled = call.busy;
+    if ($("crmFillBtn")) $("crmFillBtn").disabled = call.busy;
 
     var listEl = $("fileList");
     listEl.innerHTML = "";
@@ -2711,6 +3079,8 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
     var hint = $("modeHint");
     if (call.mode === "batch") {
       hint.textContent = "Ника проанализирует все звонки, выявит системные ошибки, повторяющиеся отклонения от скрипта и точки роста без необходимости переслушивать все записи.";
+    } else if (call.mode === "separate") {
+      hint.textContent = "Каждый файл разберётся отдельно со своим результатом, портретом для CRM и расшифровкой.";
     } else {
       hint.textContent = "Ника сама определит порядок записей (какая часть первая, какая продолжение) и сделает единый разбор диалога для CRM и встречи.";
     }
@@ -2833,11 +3203,17 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
   function setBusy(b) {
     call.busy = b;
     $("analyze").disabled = b || !call.files.length;
-    $("analyze").textContent = b ? "Анализирую…" : "Проанализировать";
+    $("analyze").textContent = b ? "Анализирую…" : "Сделать разбор";
+    var crmBtn = $("crmFillBtn");
+    if (crmBtn) {
+      crmBtn.disabled = b || !call.files.length;
+      crmBtn.textContent = b ? "Обрабатываю…" : "Заполнить CRM";
+    }
     var addBtn = $("addMoreFiles"); if (addBtn) addBtn.disabled = b;
     var clrBtn = $("clearCall"); if (clrBtn) clrBtn.disabled = b;
     var lgBtn = $("lidGoBtn"); if (lgBtn) lgBtn.disabled = b || !isLidProjectSupported();
     var laBtn = $("lidAnalyzeBtn"); if (laBtn) laBtn.disabled = b;
+    var lcrmBtn = $("lidCrmBtn"); if (lcrmBtn) lcrmBtn.disabled = b;
     var lcBtn = $("lidClearBtn"); if (lcBtn) lcBtn.disabled = b;
     var lInp = $("lidInput"); if (lInp) lInp.disabled = b;
   }
@@ -2846,7 +3222,7 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
     box.innerHTML = "<b>Не получилось.</b> " + K.esc(msg);
     if (withRetry) {
       var b = document.createElement("button"); b.className = "link-btn"; b.type = "button"; b.textContent = "Повторить анализ";
-      b.addEventListener("click", runAnalysis); box.appendChild(b);
+      b.addEventListener("click", function () { runAnalysis(call.lastActionKind || "analyze"); }); box.appendChild(b);
     }
     box.classList.remove("hidden");
   }
@@ -2882,23 +3258,48 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
   async function uploadAllFiles() {
     step("upload", "active", "Отправка в Gemini…");
     var total = call.files.length;
-    for (var i = 0; i < total; i++) {
-      var item = call.files[i];
-      if (item.uploaded && item.uploadedSig === item.sig) continue;
+    var pending = call.files.filter(function (it) { return !(it.uploaded && it.uploadedSig === it.sig); });
+    var doneCount = total - pending.length;
+    var CONCURRENCY = 3;
+    var cursor = 0;
 
-      step("upload", "active", "Отправка " + (i + 1) + " из " + total + " (" + K.fmtSize(item.blob.size) + ")…");
-      var b64 = await K.blobToBase64(item.blob);
-      var j = await api({ action: "upload", code: state.code, audio: b64, mime: item.mime, filename: item.file.name });
-      item.uploaded = j.file;
-      item.uploadedSig = item.sig;
+    async function worker() {
+      while (cursor < pending.length) {
+        var idx = cursor++;
+        var item = pending[idx];
+        step("upload", "active", "Отправка " + (doneCount + 1) + " из " + total + " (" + K.fmtSize(item.blob.size) + ")…");
+        var b64 = await K.blobToBase64(item.blob);
+        var j = await api({ action: "upload", audio: b64, mime: item.mime, filename: item.file.name });
+        item.uploaded = j.file;
+        item.uploadedSig = item.sig;
+        doneCount++;
+        step("upload", "active", "Загружено " + doneCount + " из " + total + "…");
+      }
     }
+
+    var workers = [];
+    for (var w = 0; w < Math.min(CONCURRENCY, pending.length); w++) workers.push(worker());
+    await Promise.all(workers);
     step("upload", "done", "Все " + total + " " + K.plural(total, "запись загружена", "записи загружены", "записей загружено"));
   }
 
-  $("analyze").addEventListener("click", runAnalysis);
+  $("analyze").addEventListener("click", function () { runAnalysis("analyze"); });
+  $("crmFillBtn").addEventListener("click", function () { runAnalysis("crmFillOnly"); });
 
-  async function runAnalysis() {
+  function filePayloadItem(item) {
+    return {
+      uri: item.uploaded.uri,
+      name: item.uploaded.name,
+      mime: item.uploaded.mime,
+      filename: item.file.name,
+      durationSec: Math.round(item.duration || 0)
+    };
+  }
+
+  async function runAnalysis(actionKind) {
     if (!call.files.length || call.busy) return;
+    actionKind = actionKind === "crmFillOnly" ? "crmFillOnly" : "analyze";
+    call.lastActionKind = actionKind;
     hideCallErr(); setBusy(true);
     $("steps").classList.remove("hidden");
     ["prep", "upload", "analyze"].forEach(function (s) { step(s, "", ""); });
@@ -2908,36 +3309,52 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
       await uploadAllFiles();
 
       var t0 = Date.now();
-      step("analyze", "active", "обычно 20–60 с");
+      step("analyze", "active", actionKind === "crmFillOnly" ? "формирую данные для CRM…" : "обычно 20–60 с");
       call.timer = setInterval(function () {
-        step("analyze", "active", Math.round((Date.now() - t0) / 1000) + " с · обычно 20–60 с");
+        step("analyze", "active", Math.round((Date.now() - t0) / 1000) + " с · " + (actionKind === "crmFillOnly" ? "заполняю CRM" : "обычно 20–60 с"));
       }, 1000);
 
       var mode = call.files.length > 1 ? call.mode : "single";
+
+      if (mode === "separate" && call.files.length > 1) {
+        var sepList = [];
+        for (var i = 0; i < call.files.length; i++) {
+          step("analyze", "active", "Обработка файла " + (i + 1) + " из " + call.files.length + "…");
+          var item = call.files[i];
+          var resOne = await api({
+            action: actionKind,
+            mode: "single",
+            project: state.project.id,
+            projectName: state.project.name,
+            stage: call.stage,
+            note: $("callNote").value,
+            files: [filePayloadItem(item)]
+          });
+          sepList.push({ item: item, res: resOne, transcript: "" });
+        }
+        clearInterval(call.timer);
+        step("analyze", "done", Math.round((Date.now() - t0) / 1000) + " с (" + sepList.length + " зв.)");
+        showSeparateResults(sepList, actionKind);
+        return;
+      }
+
       var payload = {
-        action: "analyze",
-        code: state.code,
+        action: actionKind,
         mode: mode,
         project: state.project.id,
         projectName: state.project.name,
         stage: call.stage,
         note: $("callNote").value,
-        files: call.files.map(function (item) {
-          return {
-            uri: item.uploaded.uri,
-            name: item.uploaded.name,
-            mime: item.uploaded.mime,
-            filename: item.file.name,
-            durationSec: Math.round(item.duration || 0)
-          };
-        })
+        files: call.files.map(filePayloadItem)
       };
 
       var j = await api(payload);
       clearInterval(call.timer);
       step("analyze", "done", (j.seconds || 0) + " с");
 
-      if (j.mode === "batch" || mode === "batch") {
+      if (actionKind === "crmFillOnly" || j.mode === "crm_only") {
+        showCrmOnlyResult(j);
+      } else if (j.mode === "batch" || mode === "batch") {
         showBatchResult(j);
       } else {
         showResult(j);
@@ -2953,6 +3370,11 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
 
   // ---------------------------------------------------------------- результат
   function showResult(j) {
+    call.separateItems = null;
+    call.separateIdx = 0;
+    $("sepTabs").classList.add("hidden");
+    $("sepTabs").innerHTML = "";
+    $("trCard").classList.remove("hidden");
     call.analysis = j.analysis;
     call.analysisMode = j.mode || (call.files.length > 1 ? "stitch" : "single");
     call.transcript = "";
@@ -2982,7 +3404,99 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
     renderResultFooter(j);
   }
 
+  function showCrmOnlyResult(j) {
+    call.separateItems = null;
+    call.separateIdx = 0;
+    $("sepTabs").classList.add("hidden");
+    $("sepTabs").innerHTML = "";
+    $("trCard").classList.add("hidden");
+    call.analysis = j.analysis;
+    call.analysisMode = "crm_only";
+    call.transcript = "";
+    call.uploadedFromLead = Array.isArray(j.files) ? j.files : [];
+    var sn = STAGE_NAMES[call.stage];
+    call.meta = {
+      filename: (j.lead && j.lead.lid) ? ("LID " + j.lead.lid) : (call.files[0] ? call.files[0].file.name : "звонок"),
+      date: new Date().toLocaleDateString("ru-RU"),
+      project: state.project.name,
+      stageName: sn.s,
+      next: sn.n,
+      filesCount: call.uploadedFromLead.length || call.files.length
+    };
+    $("resBody").innerHTML = K.renderCrmOnlyHtml(j, call.meta);
+    if (j.sheet && j.lead) {
+      call.lidResult = j;
+      renderSheetPreview(j);
+    } else {
+      call.lidResult = null;
+      $("sheetPreviewBox").classList.add("hidden");
+      $("sheetPreviewBox").innerHTML = "";
+    }
+    renderResultFooter(j);
+  }
+
+  function showSeparateResults(sepList, actionKind) {
+    call.separateItems = sepList;
+    call.separateIdx = 0;
+    call.separateKind = actionKind;
+    renderSeparateActive();
+  }
+
+  function renderSeparateActive() {
+    var sepList = call.separateItems || [];
+    if (!sepList.length) return;
+    var idx = call.separateIdx || 0;
+    var cur = sepList[idx];
+    var tabsEl = $("sepTabs");
+    tabsEl.innerHTML = "";
+    sepList.forEach(function (entry, i) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = i === idx ? "on" : "";
+      b.textContent = (i + 1) + ". " + entry.item.file.name;
+      b.addEventListener("click", function () {
+        call.separateIdx = i;
+        renderSeparateActive();
+      });
+      tabsEl.appendChild(b);
+    });
+    tabsEl.classList.remove("hidden");
+
+    var j = cur.res;
+    call.analysis = j.analysis;
+    call.analysisMode = call.separateKind === "crmFillOnly" ? "crm_only" : "single";
+    call.transcript = cur.transcript || "";
+    call.uploadedFromLead = [filePayloadItem(cur.item)];
+    call.lidResult = null;
+    $("sheetPreviewBox").classList.add("hidden");
+    $("sheetPreviewBox").innerHTML = "";
+    $("trCard").classList.toggle("hidden", call.separateKind === "crmFillOnly");
+    var sn = STAGE_NAMES[call.stage];
+    call.meta = {
+      filename: cur.item.file.name,
+      date: new Date().toLocaleDateString("ru-RU"),
+      project: state.project.name,
+      stageName: sn.s,
+      next: sn.n,
+      filesCount: 1
+    };
+    $("resBody").innerHTML = call.separateKind === "crmFillOnly"
+      ? K.renderCrmOnlyHtml(j, call.meta)
+      : K.renderHtml(j.analysis, call.meta);
+    renderResultFooter(j);
+    if (cur.transcript) {
+      $("trText").textContent = cur.transcript;
+      $("trText").classList.remove("hidden");
+      $("trBtn").classList.add("hidden");
+    }
+  }
+
   function showBatchResult(j) {
+    call.separateItems = null;
+    call.separateIdx = 0;
+    $("sepTabs").classList.add("hidden");
+    $("sepTabs").innerHTML = "";
+    $("trCard").classList.remove("hidden");
     call.analysis = j.analysis;
     call.analysisMode = "batch";
     call.transcript = "";
@@ -3181,9 +3695,12 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
   function updateLidAnalyzeBtnState() {
     var n = selectedLidCalls().length;
     var btn = $("lidAnalyzeBtn");
-    if (!btn) return;
-    btn.disabled = call.busy || !n;
-    btn.textContent = n ? ("Проанализировать (" + n + " " + K.plural(n, "звонок", "звонка", "звонков") + ")") : "Выберите хотя бы один звонок";
+    if (btn) {
+      btn.disabled = call.busy || !n;
+      btn.textContent = n ? ("Сделать разбор (" + n + " " + K.plural(n, "звонок", "звонка", "звонков") + ")") : "Выберите хотя бы один звонок";
+    }
+    var crmBtn = $("lidCrmBtn");
+    if (crmBtn) crmBtn.disabled = call.busy || !n;
   }
 
   $("lidSingleBody").addEventListener("change", function (e) {
@@ -3198,12 +3715,14 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
     stopBtn.textContent = "Останавливаю…";
   });
 
-  $("lidAnalyzeBtn").addEventListener("click", runSingleLidAnalyze);
+  $("lidAnalyzeBtn").addEventListener("click", function () { runSingleLidAction("leadAnalyze"); });
+  $("lidCrmBtn").addEventListener("click", function () { runSingleLidAction("crmFillOnly"); });
 
-  async function runSingleLidAnalyze() {
+  async function runSingleLidAction(actionName) {
     if (!call.lidLookup || call.busy) return;
     var chosen = selectedLidCalls();
     if (!chosen.length) return;
+    var isCrm = actionName === "crmFillOnly";
     hideCallErr();
     setBusy(true);
     $("steps").classList.remove("hidden");
@@ -3217,13 +3736,12 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
         var elSec = Math.round((Date.now() - t0) / 1000);
         if (elSec > 4) {
           step("upload", "done", "записи загружены");
-          step("analyze", "active", elSec + " с · обычно 20–60 с");
+          step("analyze", "active", elSec + " с · " + (isCrm ? "заполняю CRM" : "обычно 20–60 с"));
         }
       }, 1000);
 
       var j = await api({
-        action: "leadAnalyze",
-        code: state.code,
+        action: isCrm ? "crmFillOnly" : "leadAnalyze",
         project: state.project.id,
         projectName: state.project.name,
         lid: call.lidLookup.lead.lid,
@@ -3234,7 +3752,8 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
       clearInterval(call.timer);
       step("upload", "done", "все записи загружены");
       step("analyze", "done", (j.seconds || 0) + " с");
-      showResult(j);
+      if (isCrm) showCrmOnlyResult(j);
+      else showResult(j);
     } catch (e) {
       clearInterval(call.timer);
       failActiveStep();
@@ -3256,20 +3775,41 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
     setBusy(true);
 
     try {
+      $("lidMsg").textContent = "Пакетный поиск " + lids.length + " лидов в таблице ВОРОНКА…";
+      var batchRes = await api({ action: "leadsBatchLookup", project: state.project.id, lids: lids });
+      var byLid = {};
+      (batchRes.results || []).forEach(function (r) { byLid[r.lid] = r; });
+
       for (var i = 0; i < call.lidQueue.length; i++) {
         var item = call.lidQueue[i];
+        var pre = byLid[item.lid];
+        if (!pre || !pre.ok) {
+          item.status = "err";
+          item.msg = (pre && pre.error) || "Не найден";
+          renderLidQueue();
+          continue;
+        }
         item.status = "active";
-        item.msg = "Поиск звонков (Mango + МЗ)…";
+        item.msg = "Проверка звонков…";
         renderLidQueue();
         $("lidMsg").textContent = "Лид " + (i + 1) + " из " + call.lidQueue.length + " (" + item.lid + ")…";
         try {
-          var lk = await lookupLeadComplete(item.lid, function (curLk, scanning) {
-            if (scanning && curLk.mzPending) {
-              var remTxt = curLk.mzPending.remainingCount > 0 ? (", ост. ~" + curLk.mzPending.remainingCount) : "";
-              item.msg = "Мои Звонки: " + ((curLk.stats && curLk.stats.mzTotal) || 0) + remTxt + "…";
-              renderLidQueue();
-            }
-          });
+          var lk = Object.assign({ calls: [], errors: [], warnings: [], stats: {} }, pre);
+          for (var ch = 0; lk.mzPending && !call.lidLookupAbort && ch < 30; ch++) {
+            var remTxt = lk.mzPending.remainingCount > 0 ? (", ост. ~" + lk.mzPending.remainingCount) : "";
+            item.msg = "Мои Звонки" + remTxt + "…";
+            renderLidQueue();
+            var chunk = await api({
+              action: "mzScanChunk",
+              project: state.project.id,
+              phone10: lk.lead && lk.lead.phone10,
+              windows: lk.mzPending.windows,
+              users: lk.mzPending.users
+            });
+            lk.calls = K.mergeLeadCalls(lk.calls, chunk.calls || []).calls;
+            lk.mzPending = chunk.mzPending || null;
+          }
+
           var found = lk.calls || [];
           item.callsCount = found.length;
           if (!found.length) {
@@ -3282,7 +3822,6 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
           renderLidQueue();
           var an = await api({
             action: "leadAnalyze",
-            code: state.code,
             project: state.project.id,
             projectName: state.project.name,
             lid: lk.lead.lid,
@@ -3305,6 +3844,8 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
       }
       var okCnt = call.lidQueue.filter(function (x) { return x.status === "done"; }).length;
       $("lidMsg").textContent = "Серия завершена: готово " + okCnt + " из " + call.lidQueue.length;
+    } catch (e) {
+      showCallErr(e.message);
     } finally {
       setBusy(false);
     }
@@ -3636,6 +4177,8 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
     call.mode = "single";
     call.analysis = null;
     call.analysisMode = null;
+    call.separateItems = null;
+    call.separateIdx = 0;
     call.transcript = "";
     call.uploadedFromLead = [];
     call.lidResult = null;
@@ -3645,10 +4188,13 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
     $("pickedBox").classList.add("hidden");
     $("steps").classList.add("hidden");
     $("callResult").classList.add("hidden");
+    $("sepTabs").classList.add("hidden");
+    $("sepTabs").innerHTML = "";
     $("sheetPreviewBox").classList.add("hidden");
     $("sheetPreviewBox").innerHTML = "";
     hideCallErr();
     $("analyze").disabled = true;
+    if ($("crmFillBtn")) $("crmFillBtn").disabled = true;
     $("callMsg").textContent = "";
     $("trText").classList.add("hidden");
     $("trText").textContent = "";
@@ -3670,11 +4216,13 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
 
     api({
       action: "transcript",
-      code: state.code,
       mode: call.analysisMode,
       files: trFiles
     }).then(function (j) {
       call.transcript = j.text;
+      if (call.separateItems && call.separateItems[call.separateIdx]) {
+        call.separateItems[call.separateIdx].transcript = j.text;
+      }
       $("trText").textContent = j.text; $("trText").classList.remove("hidden");
       btn.classList.add("hidden");
       $("trMsg").textContent = j.truncated ? "Записи длинные — расшифровка оборвалась на середине." : "Готово — расшифровка попадёт и в «Копировать», и в .md.";
@@ -3683,14 +4231,366 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
     }).then(function () { clearInterval(tm); });
   });
 
+  // ================================================================ КОНТРОЛЬ ЗВОНКОВ (РОП)
+  var rop = { loaded: false, calls: [], audioUrl: "", auditData: null };
+
+  window.__nikaRopOpen = function () {
+    if (!rop.loaded) loadRopCalls(false);
+  };
+
+  function updateRopAuditBtn() {
+    var n = document.querySelectorAll("#ropCallsList .js-rop-chk:checked").length;
+    var btn = $("ropAuditBtn");
+    if (!btn) return;
+    btn.disabled = !n;
+    btn.textContent = n ? ("Аудит серии (РОП) — " + n) : "Аудит серии (РОП)";
+  }
+
+  async function loadRopCalls(forceRefresh) {
+    var errEl = $("ropErr");
+    errEl.classList.add("hidden");
+    $("ropRefreshBtn").disabled = true;
+    $("ropMeta").textContent = "Загружаю звонки из горячего индекса…";
+    try {
+      var res = await api({
+        action: "ropCalls",
+        days: Number($("ropDays").value || 7),
+        project: $("ropProject").value || "all",
+        manager: $("ropManager").value || "",
+        status: $("ropStatus").value || "all",
+        refresh: !!forceRefresh
+      });
+      rop.loaded = true;
+      rop.calls = res.calls || [];
+      var mgrSel = $("ropManager");
+      var prevMgr = mgrSel.value;
+      mgrSel.innerHTML = '<option value="">Все менеджеры</option>';
+      (res.managers || []).forEach(function (m) {
+        var opt = document.createElement("option");
+        opt.value = m;
+        opt.textContent = m;
+        mgrSel.appendChild(opt);
+      });
+      if (prevMgr) mgrSel.value = prevMgr;
+
+      var syncStr = res.lastSyncedTs ? (" · обновлено " + new Date(res.lastSyncedTs * 1000).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })) : "";
+      $("ropMeta").textContent = "Показано: " + rop.calls.length + " из " + (res.totalMatched || rop.calls.length) + " (в индексе 30д: " + (res.totalInIndex || 0) + ")" + syncStr;
+      renderRopList();
+    } catch (e) {
+      errEl.textContent = e.message;
+      errEl.classList.remove("hidden");
+      $("ropMeta").textContent = "";
+    } finally {
+      $("ropRefreshBtn").disabled = false;
+      updateRopAuditBtn();
+    }
+  }
+
+  function renderRopList() {
+    var listEl = $("ropCallsList");
+    listEl.innerHTML = "";
+    if (!rop.calls.length) {
+      listEl.innerHTML = '<div class="note info">За выбранный период по этим фильтрам звонков не найдено.</div>';
+      return;
+    }
+    rop.calls.forEach(function (c, idx) {
+      var hasAudio = !!(c.answered && ((c.source === "mango" && c.recordingId) || (c.source === "mz" && c.recordingUrl)));
+      var isMango = c.source === "mango";
+      var dirLbl = c.direction === "incoming" ? "Входящий" : "Исходящий";
+      var leadTag = c.lead
+        ? ('<span class="pill">LID ' + K.esc(c.lead.lid) + (c.lead.name ? (" · " + K.esc(c.lead.name)) : "") + (c.lead.stage ? (" · " + K.esc(c.lead.stage)) : "") + '</span>')
+        : '<span class="muted small">нет в ВОРОНКЕ</span>';
+      var durTxt = c.answered ? K.fmtDur(c.durationSec) : '<span style="color:var(--err);font-weight:700">Недозвон</span>';
+      var row = document.createElement("div");
+      row.className = "rop-row";
+      row.innerHTML =
+        '<div class="rop-row-main">' +
+        (hasAudio ? '<input type="checkbox" class="js-rop-chk" data-rop-idx="' + idx + '">' : '<span style="width:17px"></span>') +
+        '<div>' +
+        '<div><b>' + K.esc(c.dateTimeStr || c.dateStr || "") + '</b> · ' + durTxt + ' · <span class="muted small">' + K.esc(dirLbl) + '</span> ' +
+        '<span class="src-badge ' + (isMango ? "mango" : "mz") + '">' + (isMango ? "Mango" : "МЗ") + '</span></div>' +
+        '<div class="small" style="margin-top:4px">' +
+        (c.managerName ? ('<b>' + K.esc(c.managerName) + '</b> · ') : '') +
+        K.esc(c.from || "") + ' → ' + K.esc(c.to || "") + ' · ' + leadTag +
+        '</div></div></div>' +
+        '<div class="rop-row-actions">' +
+        (hasAudio ? '<button class="btn sm" type="button" data-rop-play="' + idx + '">▶ Слушать</button>' : '') +
+        '</div>';
+      listEl.appendChild(row);
+    });
+  }
+
+  $("ropRefreshBtn").addEventListener("click", function () { loadRopCalls(true); });
+  ["ropDays", "ropProject", "ropManager", "ropStatus"].forEach(function (id) {
+    $(id).addEventListener("change", function () { loadRopCalls(false); });
+  });
+  $("ropCallsList").addEventListener("change", function (e) {
+    if (e.target.classList.contains("js-rop-chk")) updateRopAuditBtn();
+  });
+  $("ropCallsList").addEventListener("click", async function (e) {
+    var playBtn = e.target.closest("[data-rop-play]");
+    if (!playBtn) return;
+    var idx = parseInt(playBtn.getAttribute("data-rop-play"), 10);
+    var c = rop.calls[idx];
+    if (!c) return;
+    var orig = playBtn.textContent;
+    playBtn.disabled = true;
+    playBtn.textContent = "Загрузка…";
+    $("ropErr").classList.add("hidden");
+    try {
+      var res = await api({ action: "ropCallAudio", call: c });
+      if (rop.audioUrl) URL.revokeObjectURL(rop.audioUrl);
+      var blob = b64ToBlob(res.audioBase64, res.mime || "audio/mp3");
+      rop.audioUrl = URL.createObjectURL(blob);
+      $("ropPlayerTitle").textContent = (c.dateTimeStr || "") + " · " + (c.managerName || "Менеджер") + " · " + (c.lead ? ("LID " + c.lead.lid) : (c.to || c.from || ""));
+      $("ropPlayerBox").classList.remove("hidden");
+      $("ropPlayer").src = rop.audioUrl;
+      $("ropPlayer").play().catch(function () {});
+    } catch (err) {
+      $("ropErr").textContent = err.message;
+      $("ropErr").classList.remove("hidden");
+    } finally {
+      playBtn.disabled = false;
+      playBtn.textContent = orig;
+    }
+  });
+  $("ropAuditBtn").addEventListener("click", async function () {
+    var chosen = [];
+    document.querySelectorAll("#ropCallsList .js-rop-chk:checked").forEach(function (chk) {
+      var idx = parseInt(chk.getAttribute("data-rop-idx"), 10);
+      if (rop.calls[idx]) chosen.push(rop.calls[idx]);
+    });
+    if (!chosen.length) return;
+    var btn = $("ropAuditBtn");
+    btn.disabled = true;
+    btn.textContent = "Делаю аудит…";
+    $("ropErr").classList.add("hidden");
+    try {
+      var proj = $("ropProject").value;
+      var pId = (proj === "coolshake" || proj === "perec") ? proj : state.project.id;
+      var res = await api({
+        action: "ropBatchAudit",
+        calls: chosen,
+        project: pId,
+        projectName: PROJECT_NAMES[pId] || state.project.name,
+        stage: "pzm"
+      });
+      rop.auditData = res;
+      $("ropAuditBody").innerHTML = K.renderBatchHtml(res.analysis, {
+        date: new Date().toLocaleDateString("ru-RU"),
+        projectName: PROJECT_NAMES[pId] || state.project.name,
+        stageName: "ПЗМ",
+        filesCount: chosen.length
+      });
+      $("ropAuditWrap").classList.remove("hidden");
+      $("ropAuditWrap").scrollIntoView({ behavior: "smooth", block: "start" });
+    } catch (err) {
+      $("ropErr").textContent = err.message;
+      $("ropErr").classList.remove("hidden");
+    } finally {
+      updateRopAuditBtn();
+    }
+  });
+  $("ropAuditCopyBtn").addEventListener("click", function () {
+    if (rop.auditData && rop.auditData.analysis) {
+      copyText(K.batchRopComment(rop.auditData.analysis, { project: state.project.name }), $("ropAuditCopyBtn"));
+    }
+  });
+
+  // ================================================================ КОМАНДА И ДОСТУПЫ (АДМИН)
+  var teamState = { users: [] };
+  window.__nikaTeamOpen = function () { loadTeamList(); };
+
+  function showTeamInvite(creds, label) {
+    if (!creds) return;
+    var url = location.href.split("#")[0];
+    var txt = (label ? (label + "\n") : "") +
+      "Вход в Nika AI: " + url + "\n" +
+      "Логин: " + creds.login + "\n" +
+      "Пароль: " + creds.password;
+    $("teamInviteText").textContent = txt;
+    $("teamInviteBox").classList.remove("hidden");
+  }
+  $("teamCopyInviteBtn").addEventListener("click", function () {
+    copyText($("teamInviteText").textContent, $("teamCopyInviteBtn"));
+  });
+
+  async function loadTeamList() {
+    $("teamErr").classList.add("hidden");
+    try {
+      var res = await api({ action: "teamList" });
+      teamState.users = res.users || [];
+      renderTeamList();
+    } catch (e) {
+      $("teamErr").textContent = e.message;
+      $("teamErr").classList.remove("hidden");
+    }
+  }
+
+  function renderTeamList() {
+    var box = $("teamList");
+    box.innerHTML = "";
+    teamState.users.forEach(function (u) {
+      var p = u.perms || {};
+      var lockOwner = !!(u.isOwner && state.user && state.user.id !== u.id);
+      var lockSelf = !!(state.user && state.user.id === u.id);
+      var card = document.createElement("div");
+      card.className = "team-card";
+      card.setAttribute("data-uid", u.id);
+      card.innerHTML =
+        '<div class="team-head">' +
+        '<div><b>' + K.esc(u.name) + '</b> <span class="muted small">@' + K.esc(u.login) + '</span></div>' +
+        '<div class="team-badges">' +
+        '<span class="pill">' + K.esc(u.initials || "—") + '</span>' +
+        (u.isOwner ? '<span class="pill" style="border-color:var(--accent);color:var(--accent)">Владелец (защищён)</span>' : '') +
+        (!u.active ? '<span class="pill" style="border-color:var(--err);color:var(--err)">Отключён</span>' : '') +
+        '</div></div>' +
+        '<div class="team-fields">' +
+        '<label class="f"><span>Роль</span><select class="in js-tm-role"' + (lockOwner || u.isOwner ? ' disabled' : '') + '>' +
+        '<option value="manager"' + (u.role === "manager" ? ' selected' : '') + '>Менеджер</option>' +
+        '<option value="rop"' + (u.role === "rop" ? ' selected' : '') + '>РОП / Админ</option>' +
+        '</select></label>' +
+        '<label class="f"><span>Инициалы</span><input type="text" class="js-tm-init" value="' + K.esc(u.initials || "") + '"></label>' +
+        '<label class="f"><span>Email Моих Звонков</span><input type="text" class="js-tm-mz" value="' + K.esc(u.mzEmail || "") + '"></label>' +
+        '<label class="f"><span>Доб. Mango</span><input type="text" class="js-tm-ext" value="' + K.esc(u.mangoExt || "") + '"></label>' +
+        '</div>' +
+        '<div class="perm-grid">' +
+        '<label class="check"><input type="checkbox" class="js-tm-perm" data-p="canContracts"' + (p.canContracts ? ' checked' : '') + (lockOwner ? ' disabled' : '') + '> Договор</label>' +
+        '<label class="check"><input type="checkbox" class="js-tm-perm" data-p="canAnalyzeCalls"' + (p.canAnalyzeCalls ? ' checked' : '') + (lockOwner ? ' disabled' : '') + '> Анализ звонка</label>' +
+        '<label class="check"><input type="checkbox" class="js-tm-perm" data-p="canViewAllCalls"' + (p.canViewAllCalls ? ' checked' : '') + (lockOwner ? ' disabled' : '') + '> Контроль (все лиды)</label>' +
+        '<label class="check"><input type="checkbox" class="js-tm-perm" data-p="canManageTeam"' + (p.canManageTeam ? ' checked' : '') + (lockOwner || lockSelf ? ' disabled' : '') + '> Админ (Команда)</label>' +
+        '<label class="check"><input type="checkbox" class="js-tm-perm" data-p="autoCrmEnabled"' + (p.autoCrmEnabled ? ' checked' : '') + '> Авто-CRM</label>' +
+        '<label class="check"><input type="checkbox" class="js-tm-active"' + (u.active ? ' checked' : '') + (lockOwner || lockSelf ? ' disabled' : '') + '> Активен</label>' +
+        '</div>' +
+        '<div class="actions" style="margin-top:12px">' +
+        '<button type="button" class="btn primary sm js-tm-save">Сохранить</button>' +
+        '<button type="button" class="btn sm js-tm-reset"' + (lockOwner ? ' disabled' : '') + '>Сбросить пароль</button>' +
+        '<span class="muted small js-tm-msg"></span>' +
+        '</div>';
+      box.appendChild(card);
+    });
+  }
+
+  $("teamReloadBtn").addEventListener("click", loadTeamList);
+  $("teamCreateBtn").addEventListener("click", async function () {
+    var btn = $("teamCreateBtn"), msg = $("teamCreateMsg");
+    $("teamErr").classList.add("hidden");
+    btn.disabled = true;
+    msg.textContent = "Создаю…";
+    try {
+      var res = await api({
+        action: "teamCreate",
+        name: $("newTeamName").value.trim(),
+        login: $("newTeamLogin").value.trim(),
+        role: $("newTeamRole").value,
+        mzEmail: $("newTeamMz").value.trim(),
+        mangoExt: $("newTeamExt").value.trim(),
+        initials: $("newTeamInit").value.trim(),
+        perms: {
+          canContracts: $("newTeamContracts").checked,
+          canAnalyzeCalls: $("newTeamAnalyze").checked,
+          canViewAllCalls: $("newTeamViewAll").checked,
+          canManageTeam: $("newTeamAdmin").checked,
+          autoCrmEnabled: $("newTeamAutoCrm").checked
+        }
+      });
+      $("newTeamName").value = "";
+      $("newTeamLogin").value = "";
+      $("newTeamMz").value = "";
+      $("newTeamExt").value = "";
+      $("newTeamInit").value = "";
+      msg.textContent = "Создан ✓";
+      showTeamInvite(res.credentials, "Новый доступ для " + res.user.name + ":");
+      await loadTeamList();
+    } catch (e) {
+      msg.textContent = "";
+      $("teamErr").textContent = e.message;
+      $("teamErr").classList.remove("hidden");
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  $("teamList").addEventListener("click", async function (e) {
+    var card = e.target.closest(".team-card");
+    if (!card) return;
+    var uid = card.getAttribute("data-uid");
+    var msg = card.querySelector(".js-tm-msg");
+    $("teamErr").classList.add("hidden");
+
+    if (e.target.closest(".js-tm-save")) {
+      var btn = e.target.closest(".js-tm-save");
+      var perms = {};
+      card.querySelectorAll(".js-tm-perm").forEach(function (chk) {
+        perms[chk.getAttribute("data-p")] = chk.checked;
+      });
+      btn.disabled = true;
+      msg.textContent = "Сохраняю…";
+      try {
+        await api({
+          action: "teamUpdate",
+          id: uid,
+          role: card.querySelector(".js-tm-role").value,
+          initials: card.querySelector(".js-tm-init").value.trim(),
+          mzEmail: card.querySelector(".js-tm-mz").value.trim(),
+          mangoExt: card.querySelector(".js-tm-ext").value.trim(),
+          active: card.querySelector(".js-tm-active").checked,
+          perms: perms
+        });
+        msg.textContent = "Сохранено ✓";
+        await loadTeamList();
+      } catch (err) {
+        msg.textContent = "";
+        $("teamErr").textContent = err.message;
+        $("teamErr").classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+      }
+      return;
+    }
+
+    if (e.target.closest(".js-tm-reset")) {
+      var rBtn = e.target.closest(".js-tm-reset");
+      rBtn.disabled = true;
+      msg.textContent = "Сбрасываю…";
+      try {
+        var rRes = await api({ action: "teamResetPassword", id: uid });
+        msg.textContent = "Пароль обновлён ✓";
+        showTeamInvite(rRes.credentials, "Новый пароль для " + rRes.user.name + ":");
+      } catch (err2) {
+        msg.textContent = "";
+        $("teamErr").textContent = err2.message;
+        $("teamErr").classList.remove("hidden");
+      } finally {
+        rBtn.disabled = false;
+      }
+    }
+  });
+
+  window.__nikaResetOnLogout = function () {
+    rop.loaded = false;
+    rop.calls = [];
+    $("ropCallsList").innerHTML = "";
+    $("ropAuditWrap").classList.add("hidden");
+    $("teamList").innerHTML = "";
+    $("teamInviteBox").classList.add("hidden");
+  };
+
   // ---------------------------------------------------------------- старт
   defaults();
-  selectTab(currentTab);
-  var saved = store.get("nika_code");
-  if (saved && API_URL) { $("code").value = saved; login(saved, true); }
+  restoreSession();
 
   // для локальной проверки
-  window.__nika = { state: state, call: call, setTemplates: function (t) { state.templates = t; state.code = state.code || "local"; showTab(currentTab); } };
+  window.__nika = {
+    state: state,
+    call: call,
+    setTemplates: function (t) {
+      state.templates = t;
+      state.code = state.code || "local";
+      applyUserPerms();
+      showTab(currentTab);
+    }
+  };
 })();
 </script>
 </body>
