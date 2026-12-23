@@ -3093,7 +3093,7 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
 
   async function lookupLeadComplete(lid, onUpdate) {
     call.lidLookupAbort = false;
-    var j = await api({ action: "leadLookup", code: state.code, project: state.project.id, lid: lid });
+    var j = await api({ action: "leadLookup", code: state.code, project: state.project.id, lid: lid, clientChunked: true });
     j.calls = j.calls || [];
     j.errors = j.errors || [];
     j.warnings = j.warnings || [];
