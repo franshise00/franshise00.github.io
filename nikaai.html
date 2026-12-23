@@ -1797,9 +1797,10 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
       h.push('<div class="note warn" style="margin-top:10px">' + warns.map(esc).join('<br>') + '</div>');
     }
 
+    var st = data.stats || {};
     var srcText = [
-      srcs.mango ? "Mango Office ✓" : "Mango Office —",
-      srcs.mz ? "Мои Звонки ✓" : "Мои Звонки —"
+      srcs.mango ? ("Mango Office ✓" + (st.mangoTotal ? " (" + st.mangoTotal + ")" : "")) : "Mango Office —",
+      srcs.mz ? ("Мои Звонки ✓" + (st.mzTotal ? " (" + st.mzTotal + ")" : "")) : "Мои Звонки —"
     ].join(" · ");
 
     if (!calls.length) {
