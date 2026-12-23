@@ -1773,10 +1773,42 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
     return out;
   }
 
-  function renderLeadCallsHtml(data) {
+  function mergeLeadCalls(existingCalls, incomingCalls) {
+    var combined = arr(existingCalls).concat(arr(incomingCalls)).slice().sort(function (a, b) {
+      return ((a.startTs || 0) - (b.startTs || 0)) || (String(a.source || "") < String(b.source || "") ? -1 : 1);
+    });
+    var deduped = [];
+    var seenIds = {};
+    var dupCount = 0;
+    for (var i = 0; i < combined.length; i++) {
+      var cur = combined[i];
+      if (!cur) continue;
+      if (cur.id && seenIds[cur.id]) continue;
+      var isDup = false;
+      for (var j = 0; j < deduped.length; j++) {
+        var prev = deduped[j];
+        if (prev.source !== cur.source &&
+            Math.abs((prev.startTs || 0) - (cur.startTs || 0)) <= 15 &&
+            Math.abs((prev.durationSec || 0) - (cur.durationSec || 0)) <= 10) {
+          isDup = true;
+          dupCount++;
+          break;
+        }
+      }
+      if (!isDup) {
+        if (cur.id) seenIds[cur.id] = true;
+        deduped.push(cur);
+      }
+    }
+    return { calls: deduped, deduped: dupCount };
+  }
+
+  function renderLeadCallsHtml(data, opts) {
     data = data || {};
+    opts = opts || {};
     var lead = data.lead || {}, cur = lead.current || {}, calls = arr(data.calls);
     var errs = arr(data.errors), warns = arr(data.warnings), srcs = data.sources || {};
+    var st = data.stats || {};
     var h = [];
 
     h.push('<div class="lead-head"><div>' +
@@ -1796,29 +1828,45 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
     if (warns.length) {
       h.push('<div class="note warn" style="margin-top:10px">' + warns.map(esc).join('<br>') + '</div>');
     }
+    if (opts.scanning && data.mzPending) {
+      var pend = data.mzPending;
+      var remTxt = pend.remainingCount > 0
+        ? (", осталось ~" + pend.remainingCount + (pend.unstartedCount > 0 ? "+" : "") + " шт.")
+        : "";
+      h.push('<div class="note info" style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">' +
+        '<span>Мои Звонки: догружаю записи за период (загружено ' + esc(st.mzTotal || 0) + esc(remTxt) + ')…</span>' +
+        '<button type="button" class="link-btn" id="lidStopScanBtn">Остановить догрузку</button>' +
+        '</div>');
+    }
 
-    var st = data.stats || {};
     var srcText = [
       srcs.mango ? ("Mango Office ✓" + (st.mangoTotal ? " (" + st.mangoTotal + ")" : "")) : "Mango Office —",
-      srcs.mz ? ("Мои Звонки ✓" + (st.mzTotal ? " (" + st.mzTotal + ")" : "")) : "Мои Звонки —"
+      srcs.mz ? ("Мои Звонки " + (opts.scanning ? "⟳" : "✓") + (st.mzTotal ? " (" + st.mzTotal + ")" : "")) : "Мои Звонки —"
     ].join(" · ");
 
     if (!calls.length) {
-      h.push('<div class="note warn" style="margin-top:12px"><b>Звонков от 60 секунд не найдено.</b><br>' +
-        '<span class="small">' + esc(srcText) +
-        (data.stats && data.stats.deduped ? ' · исключено дублей: ' + data.stats.deduped : '') + '</span></div>');
+      if (opts.scanning) {
+        h.push('<div class="note info" style="margin-top:12px"><b>Пока записей ≥ 60 сек не найдено, продолжаю поиск в Моих Звонках…</b><br>' +
+          '<span class="small">' + esc(srcText) + '</span></div>');
+      } else {
+        h.push('<div class="note warn" style="margin-top:12px"><b>Звонков от 60 секунд не найдено.</b><br>' +
+          '<span class="small">' + esc(srcText) +
+          (st.deduped ? ' · исключено дублей: ' + st.deduped : '') + '</span></div>');
+      }
       return h.join("");
     }
 
     h.push('<div class="lead-calls-head"><b>Найденные записи (≥ 60 сек): ' + calls.length + '</b>' +
       '<span class="small muted">' + esc(srcText) + '</span></div>');
     h.push('<div class="lead-calls-list">');
+    var selMap = opts.selectedIds || null;
     calls.forEach(function (c, idx) {
       var isMango = c.source === "mango";
       var dirLabel = c.direction === "incoming" ? "Входящий" : "Исходящий";
       var mgrLabel = str(c.managerName || c.managerEmail);
+      var checked = selMap && Object.prototype.hasOwnProperty.call(selMap, c.id) ? !!selMap[c.id] : true;
       h.push('<label class="lead-call-row">' +
-        '<input type="checkbox" class="js-lead-call" data-call-idx="' + idx + '" checked>' +
+        '<input type="checkbox" class="js-lead-call" data-call-idx="' + idx + '"' + (checked ? ' checked' : '') + '>' +
         '<span class="src-badge ' + (isMango ? "mango" : "mz") + '">' + esc(isMango ? "Mango" : "Мои Звонки") + '</span>' +
         '<span class="lead-call-main"><b>' + esc(c.dateTimeStr || c.dateStr || "Звонок") + '</b> · ' +
         esc(fmtDur(c.durationSec)) + ' <span class="muted">(' + esc(dirLabel) + ')</span>' +
@@ -1927,7 +1975,7 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
     mimeFor: mimeFor, needsTranscode: needsTranscode, isAudioName: isAudioName, fmtSize: fmtSize, fmtDur: fmtDur, plural: plural,
     transcode: transcode, blobToBase64: blobToBase64, toMarkdown: toMarkdown, batchToMarkdown: batchToMarkdown,
     renderHtml: renderHtml, renderBatchHtml: renderBatchHtml, crmComment: crmComment, batchRopComment: batchRopComment, esc: esc,
-    parseLidList: parseLidList, renderLeadCallsHtml: renderLeadCallsHtml, renderSheetPreviewHtml: renderSheetPreviewHtml, collectSheetWrites: collectSheetWrites
+    parseLidList: parseLidList, mergeLeadCalls: mergeLeadCalls, renderLeadCallsHtml: renderLeadCallsHtml, renderSheetPreviewHtml: renderSheetPreviewHtml, collectSheetWrites: collectSheetWrites
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.NikaCall = api;
@@ -3026,27 +3074,96 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
     else runLidBatchQueue(lids);
   });
 
+  function captureSelectedCallIds() {
+    var map = {};
+    if (!call.lidLookup || !call.lidLookup.calls) return map;
+    $("lidSingleBody").querySelectorAll(".js-lead-call").forEach(function (chk) {
+      var idx = parseInt(chk.getAttribute("data-call-idx"), 10);
+      var c = call.lidLookup.calls[idx];
+      if (c && c.id) map[c.id] = chk.checked;
+    });
+    return map;
+  }
+
+  function pushUniqueStr(arr, items) {
+    (items || []).forEach(function (s) {
+      if (s && arr.indexOf(s) === -1) arr.push(s);
+    });
+  }
+
+  async function lookupLeadComplete(lid, onUpdate) {
+    call.lidLookupAbort = false;
+    var j = await api({ action: "leadLookup", code: state.code, project: state.project.id, lid: lid });
+    j.calls = j.calls || [];
+    j.errors = j.errors || [];
+    j.warnings = j.warnings || [];
+    j.stats = j.stats || { mangoTotal: 0, mzTotal: 0, deduped: 0 };
+    if (onUpdate) onUpdate(j, !!j.mzPending);
+
+    var maxChunks = 30;
+    for (var ch = 0; j.mzPending && !call.lidLookupAbort && ch < maxChunks; ch++) {
+      var chunk = await api({
+        action: "mzScanChunk",
+        code: state.code,
+        project: state.project.id,
+        phone10: j.lead && j.lead.phone10,
+        windows: j.mzPending.windows,
+        users: j.mzPending.users
+      });
+      var merged = K.mergeLeadCalls(j.calls, chunk.calls || []);
+      j.calls = merged.calls;
+      j.stats.mzTotal = (j.stats.mzTotal || 0) + (chunk.mzLoaded || 0);
+      j.stats.deduped = (j.stats.deduped || 0) + (merged.deduped || 0);
+      pushUniqueStr(j.errors, chunk.errors);
+      pushUniqueStr(j.warnings, chunk.warnings);
+      j.mzPending = chunk.mzPending || null;
+      if (onUpdate) onUpdate(j, !!j.mzPending);
+    }
+
+    if (j.mzPending) {
+      var pend = j.mzPending;
+      pushUniqueStr(j.warnings, [
+        "Мои Звонки: догрузка остановлена — не загружено ещё " +
+        (pend.remainingCount > 0 ? (pend.remainingCount + " шт.") : (pend.unstartedCount + " интерв."))
+      ]);
+      j.mzPending = null;
+      if (onUpdate) onUpdate(j, false);
+    }
+    return j;
+  }
+
   async function runSingleLidLookup(lid) {
     hideCallErr();
+    call.lidLookup = null;
     $("lidQueueCard").classList.add("hidden");
     $("lidSingleCard").classList.add("hidden");
     $("lidMsg").textContent = "Ищу лида " + lid + " и звонки в Mango + Мои Звонки…";
     setBusy(true);
     try {
-      var j = await api({ action: "leadLookup", code: state.code, project: state.project.id, lid: lid });
-      call.lidLookup = j;
-      $("lidSingleBody").innerHTML = K.renderLeadCallsHtml(j);
-      $("lidSingleCard").classList.remove("hidden");
-      $("lidAnalyzeRow").classList.toggle("hidden", !(j.calls && j.calls.length));
-      $("lidMsg").textContent = j.calls && j.calls.length
-        ? ("Найдено записей ≥ 60 сек: " + j.calls.length)
-        : "Записей ≥ 60 сек не найдено";
-      updateLidAnalyzeBtnState();
+      await lookupLeadComplete(lid, function (j, scanning) {
+        var selMap = (call.lidLookup && call.lidLookup.lead && call.lidLookup.lead.lid === j.lead.lid)
+          ? captureSelectedCallIds()
+          : null;
+        call.lidLookup = j;
+        $("lidSingleBody").innerHTML = K.renderLeadCallsHtml(j, { scanning: scanning, selectedIds: selMap });
+        $("lidSingleCard").classList.remove("hidden");
+        $("lidAnalyzeRow").classList.toggle("hidden", !(j.calls && j.calls.length));
+        if (scanning && j.mzPending) {
+          var remTxt = j.mzPending.remainingCount > 0 ? (", осталось ~" + j.mzPending.remainingCount) : "";
+          $("lidMsg").textContent = "Догружаю Мои Звонки: " + ((j.stats && j.stats.mzTotal) || 0) + remTxt +
+            " · найдено записей: " + ((j.calls && j.calls.length) || 0);
+        } else {
+          $("lidMsg").textContent = j.calls && j.calls.length
+            ? ("Найдено записей ≥ 60 сек: " + j.calls.length)
+            : "Записей ≥ 60 сек не найдено";
+        }
+      });
     } catch (e) {
       showCallErr(e.message);
       $("lidMsg").textContent = "";
     } finally {
       setBusy(false);
+      updateLidAnalyzeBtnState();
     }
   }
 
@@ -3071,6 +3188,14 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
 
   $("lidSingleBody").addEventListener("change", function (e) {
     if (e.target.classList.contains("js-lead-call")) updateLidAnalyzeBtnState();
+  });
+
+  $("lidSingleBody").addEventListener("click", function (e) {
+    var stopBtn = e.target.closest("#lidStopScanBtn");
+    if (!stopBtn) return;
+    call.lidLookupAbort = true;
+    stopBtn.disabled = true;
+    stopBtn.textContent = "Останавливаю…";
   });
 
   $("lidAnalyzeBtn").addEventListener("click", runSingleLidAnalyze);
@@ -3138,7 +3263,13 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
         renderLidQueue();
         $("lidMsg").textContent = "Лид " + (i + 1) + " из " + call.lidQueue.length + " (" + item.lid + ")…";
         try {
-          var lk = await api({ action: "leadLookup", code: state.code, project: state.project.id, lid: item.lid });
+          var lk = await lookupLeadComplete(item.lid, function (curLk, scanning) {
+            if (scanning && curLk.mzPending) {
+              var remTxt = curLk.mzPending.remainingCount > 0 ? (", ост. ~" + curLk.mzPending.remainingCount) : "";
+              item.msg = "Мои Звонки: " + ((curLk.stats && curLk.stats.mzTotal) || 0) + remTxt + "…";
+              renderLidQueue();
+            }
+          });
           var found = lk.calls || [];
           item.callsCount = found.length;
           if (!found.length) {
