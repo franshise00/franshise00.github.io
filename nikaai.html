@@ -422,10 +422,36 @@
   .invite-box { margin-top: 14px; border: 1px solid var(--green); background: var(--green-soft); border-radius: 14px; padding: 14px; font-size: 13px; }
   .invite-box pre { margin: 8px 0 0; white-space: pre-wrap; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; background: var(--card); padding: 10px; border-radius: 10px; border: 1px solid var(--line); }
 
+  /* Сообщения клиенту после ПЗМ */
+  .pzm-card { border-color: rgba(84,104,255,.32); }
+  .pzm-vars { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; padding: 12px; background: var(--field); border: 1px solid var(--line); border-radius: 12px; }
+  @media (max-width: 720px) { .pzm-vars { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 460px) { .pzm-vars { grid-template-columns: 1fr; } }
+  .pzm-vars .f span { font-size: 11px; color: var(--muted); }
+  .pzm-vars input { padding: 8px 10px; font-size: 13px; background: var(--card); }
+  .pzm-ch-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  .pzm-ch-hint { margin: 8px 0 0; font-size: 12.5px; color: var(--muted); }
+  .pzm-msgs { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
+  .pzm-msg { border: 1px solid var(--line); background: var(--field); border-radius: 12px; padding: 12px; }
+  .pzm-msg.is-sent { border-color: var(--green); background: var(--green-soft); }
+  .pzm-msg-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+  .pzm-msg-title { font-weight: 700; font-size: 13.5px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pzm-msg textarea { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-family: inherit; font-size: 13.5px; line-height: 1.45; background: var(--card); resize: vertical; min-height: 92px; }
+  .pzm-msg-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .pzm-warn { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 600; color: #9a5b00; background: #fff4df; border: 1px solid #f5d38c; padding: 2px 8px; border-radius: 999px; }
+  .pzm-sent-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 700; color: var(--green); }
+  .pzm-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .pzm-chip { border: 1px solid var(--line); background: var(--field); color: var(--ink); border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .pzm-chip:hover { border-color: var(--accent); color: var(--accent); }
+  .pzm-tpl-item { border: 1px solid var(--line); background: var(--field); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .pzm-tpl-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pzm-tpl-head input { flex: 1; min-width: 180px; padding: 7px 10px; font-size: 13px; background: var(--card); }
+  .pzm-tpl-item textarea { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-family: inherit; font-size: 13.5px; line-height: 1.45; background: var(--card); resize: vertical; min-height: 100px; }
+
   @media print {
     @page { size: A4 portrait; margin: 10mm 12mm; }
     body { background: #fff !important; color: #101010 !important; font-size: 13px !important; }
-    header.top, #callInput, #sheetPreviewBox, .r-actions, #stageSeg, .actions, #gate, #tab-contract, #tab-rop, #tab-team { display: none !important; }
+    header.top, #callInput, #sheetPreviewBox, #postPzmCard, #openPostPzmBtn, .r-actions, #stageSeg, .actions, #gate, #tab-contract, #tab-rop, #tab-team { display: none !important; }
     .wrap { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
     .card { box-shadow: none !important; border: 1px solid #ddd !important; margin-top: 10px !important; break-inside: avoid; page-break-inside: avoid; }
     .obj, .call-card, .ans, .need, blockquote, li, .sys-err-item, .stitch-banner { break-inside: avoid; page-break-inside: avoid; }
@@ -698,6 +724,7 @@
       <div class="r-top">
         <h2 class="page-title">Разбор <span class="hl">звонка</span></h2>
         <div class="r-actions">
+          <button class="btn sm hidden" id="openPostPzmBtn" type="button">Отправить клиенту</button>
           <button class="btn sm" id="copyRes">Копировать</button>
           <button class="btn sm" id="dlPdf">Скачать PDF</button>
           <button class="btn sm" id="dlRes">Скачать .md</button>
@@ -707,6 +734,7 @@
       <div class="sep-tabs hidden" id="sepTabs"></div>
       <div id="resBody"></div>
       <div id="sheetPreviewBox" class="hidden"></div>
+      <div class="card pzm-card hidden" id="postPzmCard"></div>
       <div class="card" id="trCard">
         <h2>Расшифровка</h2>
         <p class="sub">Дословно, по репликам. Делается отдельным запросом, обычно до минуты.</p>
@@ -928,6 +956,29 @@
       </div>
       <div class="note err hidden" id="teamErr"></div>
       <div class="team-list" id="teamList"></div>
+    </div>
+    <div class="card pzm-card" id="postPzmSettingsCard">
+      <div class="card-h">
+        <div>
+          <h2>Сообщения клиенту после ПЗМ</h2>
+          <p class="sub" style="margin:2px 0 0">Общие шаблоны для команды. Перед отправкой каждый менеджер может поправить текст под конкретного клиента.</p>
+        </div>
+        <button class="btn sm" type="button" id="pzmSetResetBtn">Вернуть исходные</button>
+      </div>
+      <div class="sep-tabs" id="pzmSetProjTabs" style="margin-top:12px">
+        <button type="button" data-pzm-proj="perec" class="on">Перец жгучие туры</button>
+        <button type="button" data-pzm-proj="coolshake">Cool Shake</button>
+        <button type="button" data-pzm-proj="shifu">ШИФУ УЧИТ</button>
+      </div>
+      <div class="small muted">Нажмите на переменную, чтобы вставить её в текст:</div>
+      <div class="pzm-chips" id="pzmSetVarChips"></div>
+      <div class="note err hidden" id="pzmSetErr" style="margin-top:10px"></div>
+      <div class="pzm-msgs" id="pzmSetList"></div>
+      <div class="actions" style="margin-top:14px">
+        <button class="btn sm" type="button" id="pzmSetAddBtn">+ Добавить сообщение</button>
+        <button class="btn primary sm" type="button" id="pzmSetSaveBtn">Сохранить шаблоны</button>
+        <span class="muted small" id="pzmSetMsg"></span>
+      </div>
     </div>
   </section>
 </main>
@@ -2470,16 +2521,174 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
     return out.join("\n").replace(/\n{3,}/g, "\n\n") + "\n";
   }
 
+  // ---------------------------------------------------------------- сообщения клиенту после ПЗМ
+  var POST_PZM_PROJECTS = ["perec", "coolshake", "shifu"];
+  var POST_PZM_VARS = ["имя", "менеджер", "дата_псм", "день_недели", "время_псм", "часовой_пояс", "проект"];
+  var WEEKDAYS_RU = ["воскресенье", "понедельник", "вторник", "среда", "четверг", "пятница", "суббота"];
+
+  function defaultPostPzmConfig() {
+    return {
+      version: 1,
+      updatedAt: "",
+      updatedBy: "",
+      projects: {
+        perec: [
+          {
+            id: "perec_1",
+            title: "Приветствие и фиксация встречи",
+            text: "{имя}, добрый день! 🔥\n\nЭто {менеджер}, «Перец — Жгучие туры» 🌶\n\nКак и договорились, фиксирую нашу встречу:\n\n📅 Дата - {дата_псм} ({день_недели})\n⏰ Время - {время_псм} ({часовой_пояс})"
+          },
+          {
+            id: "perec_2",
+            title: "Что будет на встрече и ссылки",
+            text: "На встрече покажу, как устроена франшиза, сколько потребуется вложить и как выглядит экономика именно под ваш город.\n\nА пока можно познакомиться поближе:\n🌶 Сайт «Перец»: https://perec.travel/\n🌶 YouTube: https://www.youtube.com/@perechot\n🌶 Группа ВК: https://vk.ru/perec.travel\n🌶 ТГ-канал: https://t.me/perectravel\n\nДо встречи! Будет жгуче интересно 🔥"
+          }
+        ],
+        coolshake: [
+          {
+            id: "cs_1",
+            title: "Приветствие",
+            text: "{имя}, приветствую!🤝\nЭто {менеджер}, компания CoolShake - сеть вендинговых аппаратов🥤"
+          },
+          {
+            id: "cs_2",
+            title: "Фиксация встречи",
+            text: "😎Договорились с вами на встречу для изучения:\n\n-Финансовой модели и результатов партнеров\n-Аналитики локаций в вашем городе\n-Также покажем вам наши аппараты и разберем технические моменты.\n\n📆 Дата: {дата_псм}\n🕰️ Время: {время_псм} по мск"
+          },
+          {
+            id: "cs_3",
+            title: "Материалы и ссылки",
+            text: "📝Как и обещал, отправляю вам информацию:\n\n🆒 Наш сайт: https://cool-shake.ru/\n\n🆒 Наш рутуб канал: https://rutube.ru/channel/65850332/\n\n🆒 Наш телеграмм канал: https://t.me/cool_shake_franshiza"
+          }
+        ],
+        shifu: []
+      }
+    };
+  }
+
+  function normalizePhoneRu(raw) {
+    var d = String(raw || "").replace(/\D/g, "");
+    if (!d) return null;
+    if (d.length === 10 && d.charAt(0) === "9") d = "7" + d;
+    else if (d.length === 11 && d.charAt(0) === "8") d = "7" + d.slice(1);
+    else if (d.length === 11 && d.charAt(0) === "7") { /* ok */ }
+    else if (d.length >= 10 && d.length <= 15) {
+      return { digits: d, plus: "+" + d };
+    } else return null;
+    return { digits: d, plus: "+" + d };
+  }
+
+  function firstNameOnly(raw) {
+    if (unknown(raw)) return "";
+    var s = str(raw).replace(/^[\s,.:;«"]+/, "").split(/\s+/)[0] || "";
+    s = s.replace(/[,.;:!?»"]+$/, "");
+    if (!s || unknown(s)) return "";
+    return s;
+  }
+
+  function weekdayRuFromDate(dateStr) {
+    var s = str(dateStr);
+    if (!s) return "";
+    var y, m, d, dt;
+    var mr = s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{2,4})$/);
+    if (mr) {
+      d = parseInt(mr[1], 10);
+      m = parseInt(mr[2], 10);
+      y = parseInt(mr[3], 10);
+      if (y < 100) y += 2000;
+      dt = new Date(y, m - 1, d);
+    } else {
+      var mi = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+      if (!mi) return "";
+      y = parseInt(mi[1], 10);
+      m = parseInt(mi[2], 10);
+      d = parseInt(mi[3], 10);
+      dt = new Date(y, m - 1, d);
+    }
+    if (!dt || isNaN(dt.getTime()) || dt.getMonth() !== m - 1 || dt.getDate() !== d) return "";
+    return WEEKDAYS_RU[dt.getDay()] || "";
+  }
+
+  function timezoneFromCity(cityRaw) {
+    var s = str(cityRaw);
+    if (!s) return "";
+    var m = s.match(/([+-])\s*(\d{1,2})\b/);
+    if (!m) {
+      if (/мск|москв/i.test(s)) return "по МСК";
+      return "";
+    }
+    var off = parseInt(m[2], 10);
+    if (!isFinite(off)) return "";
+    if (off === 0) return "по МСК";
+    return "МСК" + m[1] + off;
+  }
+
+  function extractPostPzmVars(analysis, lidResult, meta, user) {
+    var a = analysis || {};
+    var cl = a.client || {};
+    var lr = lidResult || {};
+    var sh = lr.sheet || {};
+    var lead = lr.lead || {};
+    var cur = lead.current || {};
+    var mt = meta || {};
+    var u = user || {};
+    var dt = str(sh.V || cur.V);
+    return {
+      "имя": firstNameOnly(sh.C) || firstNameOnly(cur.C) || firstNameOnly(cl.name),
+      "менеджер": firstNameOnly(u.name) || firstNameOnly(lead.manager),
+      "дата_псм": dt,
+      "день_недели": weekdayRuFromDate(dt),
+      "время_псм": str(sh.W || cur.W),
+      "часовой_пояс": timezoneFromCity(sh.F || cur.F || cl.city),
+      "проект": str(mt.project || mt.projectName)
+    };
+  }
+
+  function fillPostPzmVars(template, vars) {
+    var v = vars || {};
+    var missing = [];
+    var seenMissing = {};
+    var text = String(template || "").replace(/\{(имя|менеджер|дата_псм|день_недели|время_псм|часовой_пояс|проект)\}/g, function (full, key) {
+      var val = str(v[key]);
+      if (val) return val;
+      if (!seenMissing[key]) { seenMissing[key] = true; missing.push(key); }
+      return full;
+    });
+    return { text: text, missing: missing };
+  }
+
+  function buildMessengerUrl(channel, phoneRaw, text) {
+    var ch = String(channel || "whatsapp").toLowerCase();
+    var p = normalizePhoneRu(phoneRaw);
+    if (ch === "max") {
+      return { url: "https://web.max.ru/", validPhone: !!p, truncated: false, phonePlus: p ? p.plus : "" };
+    }
+    if (!p) {
+      return { url: "", validPhone: false, truncated: false, phonePlus: "" };
+    }
+    if (ch === "telegram") {
+      return { url: "https://t.me/+" + p.digits, validPhone: true, truncated: false, phonePlus: p.plus };
+    }
+    var msg = String(text || "");
+    if (msg && msg.length <= 2500) {
+      return { url: "https://wa.me/" + p.digits + "?text=" + encodeURIComponent(msg), validPhone: true, truncated: false, phonePlus: p.plus };
+    }
+    return { url: "https://wa.me/" + p.digits, validPhone: true, truncated: msg.length > 2500, phonePlus: p.plus };
+  }
+
   var api = {
     SEND_AS_IS_MAX: SEND_AS_IS_MAX, SEND_MAX: SEND_MAX, MAX_SECONDS: MAX_SECONDS, LAME_URL: LAME_URL,
-    SHEET_FIELDS: SHEET_FIELDS,
+    SHEET_FIELDS: SHEET_FIELDS, POST_PZM_PROJECTS: POST_PZM_PROJECTS, POST_PZM_VARS: POST_PZM_VARS,
     mimeFor: mimeFor, needsTranscode: needsTranscode, isAudioName: isAudioName, isVideoName: isVideoName,
     fmtSize: fmtSize, fmtDur: fmtDur, plural: plural,
     transcode: transcode, blobToBase64: blobToBase64, toMarkdown: toMarkdown, batchToMarkdown: batchToMarkdown,
     renderHtml: renderHtml, renderBatchHtml: renderBatchHtml, renderCrmOnlyHtml: renderCrmOnlyHtml,
     crmComment: crmComment, batchRopComment: batchRopComment, esc: esc,
     callsToCsv: callsToCsv, formatBatchTranscripts: formatBatchTranscripts,
-    parseLidList: parseLidList, mergeLeadCalls: mergeLeadCalls, renderLeadCallsHtml: renderLeadCallsHtml, renderSheetPreviewHtml: renderSheetPreviewHtml, collectSheetWrites: collectSheetWrites
+    parseLidList: parseLidList, mergeLeadCalls: mergeLeadCalls, renderLeadCallsHtml: renderLeadCallsHtml, renderSheetPreviewHtml: renderSheetPreviewHtml, collectSheetWrites: collectSheetWrites,
+    defaultPostPzmConfig: defaultPostPzmConfig, normalizePhoneRu: normalizePhoneRu, firstNameOnly: firstNameOnly,
+    weekdayRuFromDate: weekdayRuFromDate, timezoneFromCity: timezoneFromCity,
+    extractPostPzmVars: extractPostPzmVars, fillPostPzmVars: fillPostPzmVars, buildMessengerUrl: buildMessengerUrl
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.NikaCall = api;
@@ -3699,6 +3908,7 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
       $("sheetPreviewBox").innerHTML = "";
     }
     renderResultFooter(j);
+    if (window.__nikaPostPzmShow) window.__nikaPostPzmShow({ analysis: j.analysis, lidResult: j.lead ? j : null, meta: call.meta, projectId: state.project.id, stage: call.stage });
   }
 
   function showCrmOnlyResult(j) {
@@ -3730,6 +3940,7 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
       $("sheetPreviewBox").innerHTML = "";
     }
     renderResultFooter(j);
+    if (window.__nikaPostPzmShow) window.__nikaPostPzmShow({ analysis: j.analysis, lidResult: j.lead ? j : null, meta: call.meta, projectId: state.project.id, stage: call.stage });
   }
 
   function showSeparateResults(sepList, actionKind) {
@@ -3781,6 +3992,7 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
       ? K.renderCrmOnlyHtml(j, call.meta)
       : K.renderHtml(j.analysis, call.meta);
     renderResultFooter(j);
+    if (window.__nikaPostPzmShow) window.__nikaPostPzmShow({ analysis: j.analysis, lidResult: null, meta: call.meta, projectId: state.project.id, stage: call.stage });
     if (cur.transcript) {
       $("trText").textContent = cur.transcript;
       $("trText").classList.remove("hidden");
@@ -3801,6 +4013,7 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
     call.lidResult = null;
     $("sheetPreviewBox").classList.add("hidden");
     $("sheetPreviewBox").innerHTML = "";
+    if (window.__nikaPostPzmHide) window.__nikaPostPzmHide();
     var sn = STAGE_NAMES[call.stage];
     call.meta = {
       date: new Date().toLocaleDateString("ru-RU"),
@@ -4505,6 +4718,7 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
     $("sepTabs").innerHTML = "";
     $("sheetPreviewBox").classList.add("hidden");
     $("sheetPreviewBox").innerHTML = "";
+    if (window.__nikaPostPzmHide) window.__nikaPostPzmHide();
     hideCallErr();
     $("analyze").disabled = true;
     if ($("crmFillBtn")) $("crmFillBtn").disabled = true;
@@ -5120,7 +5334,10 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
 
   // ================================================================ КОМАНДА И ДОСТУПЫ (АДМИН)
   var teamState = { users: [] };
-  window.__nikaTeamOpen = function () { loadTeamList(); };
+  window.__nikaTeamOpen = function () {
+    loadTeamList();
+    if (window.__nikaPostPzmLoadSettings) window.__nikaPostPzmLoadSettings();
+  };
 
   function showTeamInvite(creds, label) {
     if (!creds) return;
@@ -5306,6 +5523,510 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
     }
   });
 
+  // ================================================================ СООБЩЕНИЯ КЛИЕНТУ ПОСЛЕ ПЗМ
+  var pzmState = {
+    loaded: false,
+    configured: false,
+    serverUnsupported: false,
+    data: K.defaultPostPzmConfig(),
+    draft: null,
+    settingsProj: "perec",
+    lastFocusedTa: null,
+    ctx: null,
+    channel: store.get("nika_post_pzm_ch") || "whatsapp",
+    phone: "",
+    vars: {},
+    edited: {},
+    sent: {}
+  };
+  if (["whatsapp", "telegram", "max"].indexOf(pzmState.channel) === -1) pzmState.channel = "whatsapp";
+
+  function clonePzmProjects(src) {
+    var out = {};
+    K.POST_PZM_PROJECTS.forEach(function (pid) {
+      var list = (src && Array.isArray(src[pid])) ? src[pid] : [];
+      out[pid] = list.map(function (m, i) {
+        return {
+          id: String((m && m.id) || (pid + "_" + (i + 1))),
+          title: String((m && m.title) || ""),
+          text: String((m && m.text) || "")
+        };
+      });
+    });
+    return out;
+  }
+
+  function pzmChannelHint(ch) {
+    if (ch === "telegram") return "Нажмите «Открыть чат» или кнопку на сообщении: текст скопируется в буфер обмена — вставьте его в Telegram (Ctrl+V / Cmd+V).";
+    if (ch === "max") return "В MAX нет прямой ссылки по номеру телефона: скопируйте номер, найдите контакт в web.max.ru или приложении и вставьте сообщения по очереди.";
+    return "В WhatsApp текст сразу подставляется в поле ввода чата (для очень длинных текстов копируется в буфер обмена).";
+  }
+
+  async function ensurePostPzmLoaded(force) {
+    if (pzmState.loaded && !force) return pzmState.data;
+    try {
+      var r = await api({ action: "postPzmGet" });
+      if (r && r.data && r.data.projects) {
+        pzmState.data = r.data;
+        pzmState.configured = !!r.configured;
+        pzmState.serverUnsupported = false;
+      }
+      pzmState.loaded = true;
+    } catch (e) {
+      if (/неизвестное действие/i.test(String(e && e.message || ""))) {
+        pzmState.serverUnsupported = true;
+        pzmState.loaded = true;
+      } else if (!pzmState.loaded) {
+        pzmState.loaded = false;
+        throw e;
+      }
+    }
+    return pzmState.data;
+  }
+
+  function pzmVarInputsHtml() {
+    var v = pzmState.vars || {};
+    return '<div class="pzm-vars">' +
+      '<label class="f"><span>Телефон клиента</span><input type="text" id="pzmPhoneInp" value="' + K.esc(pzmState.phone) + '" placeholder="+7 999 123-45-67"></label>' +
+      '<label class="f"><span>Имя клиента</span><input type="text" data-pzm-var="имя" value="' + K.esc(v["имя"] || "") + '" placeholder="Имя"></label>' +
+      '<label class="f"><span>Имя менеджера</span><input type="text" data-pzm-var="менеджер" value="' + K.esc(v["менеджер"] || "") + '" placeholder="Ваше имя"></label>' +
+      '<label class="f"><span>Дата ПСМ</span><input type="text" data-pzm-var="дата_псм" value="' + K.esc(v["дата_псм"] || "") + '" placeholder="26.12.2026"></label>' +
+      '<label class="f"><span>Время ПСМ</span><input type="text" data-pzm-var="время_псм" value="' + K.esc(v["время_псм"] || "") + '" placeholder="14:00"></label>' +
+      '<label class="f"><span>Часовой пояс</span><input type="text" data-pzm-var="часовой_пояс" value="' + K.esc(v["часовой_пояс"] || "") + '" placeholder="по МСК"></label>' +
+      '</div>';
+  }
+
+  function renderPostPzmCard() {
+    var card = $("postPzmCard");
+    if (!card || !pzmState.ctx) return;
+    var pid = pzmState.ctx.projectId || state.project.id;
+    var pName = PROJECT_NAMES[pid] || state.project.name || pid;
+    var list = (pzmState.data && pzmState.data.projects && Array.isArray(pzmState.data.projects[pid]))
+      ? pzmState.data.projects[pid] : [];
+    var isAdmin = !!(state.user && state.user.perms && state.user.perms.canManageTeam);
+    var ch = pzmState.channel;
+    var phoneNorm = K.normalizePhoneRu(pzmState.phone);
+    var h = [];
+
+    h.push('<div class="card-h"><div>' +
+      '<h2>Сообщения клиенту после ПЗМ</h2>' +
+      '<p class="sub" style="margin:2px 0 0">Проект: <b>' + K.esc(pName) + '</b>. Можно поправить любой текст перед отправкой — общий шаблон не изменится.</p>' +
+      '</div>' +
+      (isAdmin ? '<button class="link-btn" type="button" id="pzmGoSettingsBtn">Настроить шаблоны</button>' : '') +
+      '</div>');
+
+    if (pzmState.serverUnsupported) {
+      h.push('<div class="note warn" style="margin-top:10px">Сервер ещё не обновлён под сохранение шаблонов — сейчас показаны исходные тексты из документов. Обновите версию Apps Script (<code>Code.gs</code>), чтобы заработало сохранение для команды.</div>');
+    }
+
+    h.push(pzmVarInputsHtml());
+
+    h.push('<div class="pzm-ch-row">' +
+      '<div class="sep-tabs" id="pzmChannelSeg" style="margin:0">' +
+      '<button type="button" data-pzm-ch="whatsapp"' + (ch === "whatsapp" ? ' class="on"' : '') + '>WhatsApp</button>' +
+      '<button type="button" data-pzm-ch="telegram"' + (ch === "telegram" ? ' class="on"' : '') + '>Telegram</button>' +
+      '<button type="button" data-pzm-ch="max"' + (ch === "max" ? ' class="on"' : '') + '>MAX</button>' +
+      '</div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+      '<button class="btn sm" type="button" id="pzmCopyPhoneBtn"' + (phoneNorm ? '' : ' disabled') + '>Копировать номер</button>' +
+      '<button class="btn primary sm" type="button" id="pzmOpenChatBtn">' + (ch === "max" ? "Открыть web.max.ru" : "Открыть чат") + '</button>' +
+      '</div></div>');
+    h.push('<p class="pzm-ch-hint" id="pzmChHint">' + K.esc(pzmChannelHint(ch)) + '</p>');
+    h.push('<div class="note warn hidden" id="pzmCardNote" style="margin-top:8px"></div>');
+
+    if (!list.length) {
+      h.push('<div class="note" style="margin-top:12px">Для проекта «' + K.esc(pName) + '» сообщения пока не настроены.' +
+        (isAdmin ? ' Нажмите «Настроить шаблоны», чтобы добавить первое сообщение.' : '') + '</div>');
+    } else {
+      h.push('<div class="pzm-msgs" id="pzmMsgsList">');
+      list.forEach(function (tpl, idx) {
+        var filled = K.fillPostPzmVars(tpl.text, pzmState.vars);
+        var editedVal = Object.prototype.hasOwnProperty.call(pzmState.edited, tpl.id) ? pzmState.edited[tpl.id] : null;
+        var val = editedVal !== null ? editedVal : filled.text;
+        var sentFlag = !!pzmState.sent[tpl.id];
+        var label = "Сообщение " + (idx + 1) + (tpl.title ? " — " + tpl.title : "");
+        var missingNow = K.fillPostPzmVars(val, {}).missing;
+        h.push('<div class="pzm-msg' + (sentFlag ? ' is-sent' : '') + '" data-pzm-msg-id="' + K.esc(tpl.id) + '">');
+        h.push('<div class="pzm-msg-head">' +
+          '<div class="pzm-msg-title"><span>' + K.esc(label) + '</span>' +
+          (missingNow.length ? '<span class="pzm-warn js-pzm-warn">Не заполнено: ' + K.esc(missingNow.map(function (k) { return "{" + k + "}"; }).join(", ")) + '</span>' : '<span class="pzm-warn hidden js-pzm-warn"></span>') +
+          (sentFlag ? '<span class="pzm-sent-badge js-pzm-sent">✓ Скопировано</span>' : '<span class="pzm-sent-badge hidden js-pzm-sent"></span>') +
+          '</div>' +
+          (editedVal !== null ? '<button class="link-btn js-pzm-refill" type="button">Обновить из полей</button>' : '') +
+          '</div>');
+        h.push('<textarea class="js-pzm-ta" data-pzm-msg-id="' + K.esc(tpl.id) + '" rows="4">' + K.esc(val) + '</textarea>');
+        h.push('<div class="pzm-msg-actions">' +
+          '<button class="btn sm js-pzm-copy" type="button">Скопировать</button>' +
+          (ch === "whatsapp" ? '<button class="btn primary sm js-pzm-send-wa" type="button">Отправить в WA</button>' : '') +
+          (ch === "telegram" ? '<button class="btn primary sm js-pzm-send-tg" type="button">Копировать и открыть TG</button>' : '') +
+          '</div></div>');
+      });
+      h.push('</div>');
+    }
+    card.innerHTML = h.join("");
+  }
+
+  function showPzmNote(text) {
+    var el = $("pzmCardNote");
+    if (!el) return;
+    if (!text) { el.classList.add("hidden"); el.textContent = ""; return; }
+    el.textContent = text;
+    el.classList.remove("hidden");
+  }
+
+  function refreshPzmMessagesFromVars() {
+    var card = $("postPzmCard");
+    if (!card || !pzmState.ctx) return;
+    var pid = pzmState.ctx.projectId || state.project.id;
+    var list = (pzmState.data && pzmState.data.projects && Array.isArray(pzmState.data.projects[pid]))
+      ? pzmState.data.projects[pid] : [];
+    list.forEach(function (tpl) {
+      if (Object.prototype.hasOwnProperty.call(pzmState.edited, tpl.id)) return;
+      var box = card.querySelector('.pzm-msg[data-pzm-msg-id="' + tpl.id + '"]');
+      if (!box) return;
+      var ta = box.querySelector(".js-pzm-ta");
+      var filled = K.fillPostPzmVars(tpl.text, pzmState.vars);
+      if (ta) ta.value = filled.text;
+      var warn = box.querySelector(".js-pzm-warn");
+      if (warn) {
+        if (filled.missing.length) {
+          warn.textContent = "Не заполнено: " + filled.missing.map(function (k) { return "{" + k + "}"; }).join(", ");
+          warn.classList.remove("hidden");
+        } else {
+          warn.classList.add("hidden");
+          warn.textContent = "";
+        }
+      }
+    });
+  }
+
+  function markPzmSent(msgId, label) {
+    pzmState.sent[msgId] = true;
+    var box = $("postPzmCard") && $("postPzmCard").querySelector('.pzm-msg[data-pzm-msg-id="' + msgId + '"]');
+    if (!box) return;
+    box.classList.add("is-sent");
+    var badge = box.querySelector(".js-pzm-sent");
+    if (badge) { badge.textContent = label || "✓ Скопировано"; badge.classList.remove("hidden"); }
+  }
+
+  function openPzmExternal(channel, text, msgId) {
+    var res = K.buildMessengerUrl(channel, pzmState.phone, text);
+    if (channel !== "max" && !res.validPhone) {
+      showPzmNote("Укажите корректный номер телефона клиента (например, +7 999 123-45-67).");
+      var inp = $("pzmPhoneInp"); if (inp) inp.focus();
+      return;
+    }
+    showPzmNote("");
+    if (res.truncated) {
+      showPzmNote("Сообщение длиннее лимита ссылки WhatsApp — текст скопирован в буфер обмена, вставьте его в открытый чат.");
+    }
+    if (msgId) markPzmSent(msgId, channel === "whatsapp" ? "✓ Открыто в WA" : "✓ Открыто в TG");
+    window.open(res.url, "_blank", "noopener,noreferrer");
+  }
+
+  window.__nikaPostPzmShow = async function (ctx) {
+    pzmState.ctx = ctx || null;
+    pzmState.edited = {};
+    pzmState.sent = {};
+    pzmState.phone = (ctx && ctx.lidResult && ctx.lidResult.lead && ctx.lidResult.lead.phone) || "";
+    pzmState.vars = K.extractPostPzmVars(ctx && ctx.analysis, ctx && ctx.lidResult, ctx && ctx.meta, state.user);
+    var btn = $("openPostPzmBtn");
+    var card = $("postPzmCard");
+    if (!btn || !card) return;
+    btn.classList.remove("hidden");
+    try { await ensurePostPzmLoaded(false); } catch (e) {}
+    if (!pzmState.ctx) return;
+    renderPostPzmCard();
+    if (ctx && ctx.stage === "pzm") card.classList.remove("hidden");
+    else card.classList.add("hidden");
+  };
+
+  window.__nikaPostPzmHide = function () {
+    pzmState.ctx = null;
+    if ($("openPostPzmBtn")) $("openPostPzmBtn").classList.add("hidden");
+    if ($("postPzmCard")) { $("postPzmCard").classList.add("hidden"); $("postPzmCard").innerHTML = ""; }
+  };
+
+  $("openPostPzmBtn").addEventListener("click", async function () {
+    if (!pzmState.ctx) return;
+    try { await ensurePostPzmLoaded(false); } catch (e) {}
+    renderPostPzmCard();
+    var card = $("postPzmCard");
+    card.classList.remove("hidden");
+    card.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+  $("postPzmCard").addEventListener("input", function (e) {
+    if (e.target.id === "pzmPhoneInp") {
+      pzmState.phone = e.target.value;
+      var cpBtn = $("pzmCopyPhoneBtn");
+      if (cpBtn) cpBtn.disabled = !K.normalizePhoneRu(pzmState.phone);
+      showPzmNote("");
+      return;
+    }
+    var vk = e.target.getAttribute("data-pzm-var");
+    if (vk) {
+      pzmState.vars[vk] = e.target.value;
+      if (vk === "дата_псм") pzmState.vars["день_недели"] = K.weekdayRuFromDate(e.target.value);
+      refreshPzmMessagesFromVars();
+      return;
+    }
+    if (e.target.classList.contains("js-pzm-ta")) {
+      var id = e.target.getAttribute("data-pzm-msg-id");
+      pzmState.edited[id] = e.target.value;
+      var box = e.target.closest(".pzm-msg");
+      if (box) {
+        var missing = K.fillPostPzmVars(e.target.value, {}).missing;
+        var warn = box.querySelector(".js-pzm-warn");
+        if (warn) {
+          if (missing.length) {
+            warn.textContent = "Не заполнено: " + missing.map(function (k) { return "{" + k + "}"; }).join(", ");
+            warn.classList.remove("hidden");
+          } else {
+            warn.classList.add("hidden");
+            warn.textContent = "";
+          }
+        }
+        var head = box.querySelector(".pzm-msg-head");
+        if (head && !head.querySelector(".js-pzm-refill")) {
+          var rb = document.createElement("button");
+          rb.type = "button"; rb.className = "link-btn js-pzm-refill"; rb.textContent = "Обновить из полей";
+          head.appendChild(rb);
+        }
+      }
+    }
+  });
+
+  $("postPzmCard").addEventListener("click", function (e) {
+    if (e.target.closest("#pzmGoSettingsBtn")) {
+      pzmState.settingsProj = (pzmState.ctx && pzmState.ctx.projectId) || state.project.id;
+      selectTab("team");
+      setTimeout(function () {
+        var sCard = $("postPzmSettingsCard");
+        if (sCard) sCard.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 120);
+      return;
+    }
+    var chBtn = e.target.closest("[data-pzm-ch]");
+    if (chBtn) {
+      pzmState.channel = chBtn.getAttribute("data-pzm-ch");
+      store.set("nika_post_pzm_ch", pzmState.channel);
+      renderPostPzmCard();
+      return;
+    }
+    if (e.target.closest("#pzmCopyPhoneBtn")) {
+      var p = K.normalizePhoneRu(pzmState.phone);
+      if (p) copyText(p.plus, e.target.closest("#pzmCopyPhoneBtn"));
+      return;
+    }
+    if (e.target.closest("#pzmOpenChatBtn")) {
+      var firstTa = $("postPzmCard").querySelector(".js-pzm-ta");
+      var firstText = firstTa ? firstTa.value : "";
+      if (pzmState.channel === "telegram" && firstText && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(firstText).catch(function () {});
+      }
+      openPzmExternal(pzmState.channel, pzmState.channel === "whatsapp" ? firstText : "", null);
+      return;
+    }
+    var refill = e.target.closest(".js-pzm-refill");
+    if (refill) {
+      var boxR = refill.closest(".pzm-msg");
+      var idR = boxR && boxR.getAttribute("data-pzm-msg-id");
+      if (idR) {
+        delete pzmState.edited[idR];
+        refill.remove();
+        refreshPzmMessagesFromVars();
+      }
+      return;
+    }
+    var box = e.target.closest(".pzm-msg");
+    if (!box) return;
+    var msgId = box.getAttribute("data-pzm-msg-id");
+    var ta = box.querySelector(".js-pzm-ta");
+    var msgText = ta ? ta.value : "";
+    var cp = e.target.closest(".js-pzm-copy");
+    if (cp) {
+      copyText(msgText, cp);
+      markPzmSent(msgId, "✓ Скопировано");
+      return;
+    }
+    var waBtn = e.target.closest(".js-pzm-send-wa");
+    if (waBtn) {
+      var resWa = K.buildMessengerUrl("whatsapp", pzmState.phone, msgText);
+      if (resWa.truncated && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(msgText).catch(function () {});
+      }
+      openPzmExternal("whatsapp", msgText, msgId);
+      return;
+    }
+    var tgBtn = e.target.closest(".js-pzm-send-tg");
+    if (tgBtn) {
+      copyText(msgText, tgBtn);
+      openPzmExternal("telegram", msgText, msgId);
+    }
+  });
+
+  // ---------------------------------------------------------------- редактор шаблонов в «Команда и доступы»
+  function renderPzmVarChips() {
+    var box = $("pzmSetVarChips");
+    if (!box) return;
+    box.innerHTML = K.POST_PZM_VARS.map(function (v) {
+      return '<button type="button" class="pzm-chip" data-pzm-ins="{' + K.esc(v) + '}">{' + K.esc(v) + '}</button>';
+    }).join("");
+  }
+
+  function renderPzmSettingsList() {
+    if (!pzmState.draft) pzmState.draft = clonePzmProjects(pzmState.data.projects);
+    var pid = pzmState.settingsProj;
+    document.querySelectorAll("#pzmSetProjTabs button").forEach(function (b) {
+      b.classList.toggle("on", b.getAttribute("data-pzm-proj") === pid);
+    });
+    var list = pzmState.draft[pid] || [];
+    var box = $("pzmSetList");
+    if (!box) return;
+    if (!list.length) {
+      box.innerHTML = '<div class="note">Для этого проекта сообщений пока нет. Нажмите «+ Добавить сообщение».</div>';
+      return;
+    }
+    box.innerHTML = list.map(function (item, idx) {
+      return '<div class="pzm-tpl-item" data-idx="' + idx + '">' +
+        '<div class="pzm-tpl-head">' +
+        '<b>Сообщение ' + (idx + 1) + '</b>' +
+        '<input type="text" class="js-pzm-set-title" value="' + K.esc(item.title) + '" placeholder="Короткая подпись (необязательно)">' +
+        '<button type="button" class="btn sm js-pzm-up"' + (idx === 0 ? ' disabled' : '') + ' title="Выше">↑</button>' +
+        '<button type="button" class="btn sm js-pzm-down"' + (idx === list.length - 1 ? ' disabled' : '') + ' title="Ниже">↓</button>' +
+        '<button type="button" class="btn sm js-pzm-del">Удалить</button>' +
+        '</div>' +
+        '<textarea class="js-pzm-set-text" rows="4" placeholder="Текст сообщения...">' + K.esc(item.text) + '</textarea>' +
+        '</div>';
+    }).join("");
+  }
+
+  window.__nikaPostPzmLoadSettings = async function () {
+    renderPzmVarChips();
+    var errEl = $("pzmSetErr");
+    var msgEl = $("pzmSetMsg");
+    errEl.classList.add("hidden");
+    msgEl.textContent = "Загружаю шаблоны…";
+    try {
+      await ensurePostPzmLoaded(true);
+      pzmState.draft = clonePzmProjects(pzmState.data.projects);
+      renderPzmSettingsList();
+      if (pzmState.serverUnsupported) {
+        msgEl.textContent = "";
+        errEl.textContent = "Сервер ещё не обновлён под postPzmGet/postPzmSave. Обновите версию Apps Script (Code.gs).";
+        errEl.classList.remove("hidden");
+      } else {
+        msgEl.textContent = pzmState.configured && pzmState.data.updatedAt
+          ? ("Сохранено · " + new Date(pzmState.data.updatedAt).toLocaleString("ru-RU"))
+          : "Показаны исходные шаблоны (ещё не сохранялись)";
+      }
+    } catch (e) {
+      msgEl.textContent = "";
+      errEl.textContent = e.message || "Не удалось загрузить шаблоны.";
+      errEl.classList.remove("hidden");
+      pzmState.draft = clonePzmProjects(pzmState.data.projects);
+      renderPzmSettingsList();
+    }
+  };
+
+  $("pzmSetProjTabs").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-pzm-proj]");
+    if (!b) return;
+    pzmState.settingsProj = b.getAttribute("data-pzm-proj");
+    pzmState.lastFocusedTa = null;
+    renderPzmSettingsList();
+  });
+
+  $("pzmSetVarChips").addEventListener("click", function (e) {
+    var chip = e.target.closest("[data-pzm-ins]");
+    if (!chip) return;
+    var token = chip.getAttribute("data-pzm-ins");
+    var ta = pzmState.lastFocusedTa && document.body.contains(pzmState.lastFocusedTa)
+      ? pzmState.lastFocusedTa
+      : $("pzmSetList").querySelector(".js-pzm-set-text");
+    if (!ta) return;
+    var start = ta.selectionStart || 0, end = ta.selectionEnd || 0;
+    ta.value = ta.value.slice(0, start) + token + ta.value.slice(end);
+    ta.focus();
+    ta.setSelectionRange(start + token.length, start + token.length);
+    ta.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+
+  $("pzmSetList").addEventListener("focusin", function (e) {
+    if (e.target.classList.contains("js-pzm-set-text")) pzmState.lastFocusedTa = e.target;
+  });
+
+  $("pzmSetList").addEventListener("input", function (e) {
+    var row = e.target.closest(".pzm-tpl-item");
+    if (!row || !pzmState.draft) return;
+    var idx = parseInt(row.getAttribute("data-idx"), 10);
+    var item = (pzmState.draft[pzmState.settingsProj] || [])[idx];
+    if (!item) return;
+    if (e.target.classList.contains("js-pzm-set-title")) item.title = e.target.value;
+    if (e.target.classList.contains("js-pzm-set-text")) item.text = e.target.value;
+  });
+
+  $("pzmSetList").addEventListener("click", function (e) {
+    var row = e.target.closest(".pzm-tpl-item");
+    if (!row || !pzmState.draft) return;
+    var idx = parseInt(row.getAttribute("data-idx"), 10);
+    var list = pzmState.draft[pzmState.settingsProj] || [];
+    if (e.target.closest(".js-pzm-up") && idx > 0) {
+      var tmpU = list[idx - 1]; list[idx - 1] = list[idx]; list[idx] = tmpU;
+      renderPzmSettingsList();
+    } else if (e.target.closest(".js-pzm-down") && idx < list.length - 1) {
+      var tmpD = list[idx + 1]; list[idx + 1] = list[idx]; list[idx] = tmpD;
+      renderPzmSettingsList();
+    } else if (e.target.closest(".js-pzm-del")) {
+      list.splice(idx, 1);
+      renderPzmSettingsList();
+    }
+  });
+
+  $("pzmSetAddBtn").addEventListener("click", function () {
+    if (!pzmState.draft) pzmState.draft = clonePzmProjects(pzmState.data.projects);
+    var pid = pzmState.settingsProj;
+    var list = pzmState.draft[pid] = pzmState.draft[pid] || [];
+    list.push({ id: pid + "_" + Date.now(), title: "", text: "" });
+    renderPzmSettingsList();
+    var tas = $("pzmSetList").querySelectorAll(".js-pzm-set-text");
+    if (tas.length) { tas[tas.length - 1].focus(); pzmState.lastFocusedTa = tas[tas.length - 1]; }
+  });
+
+  $("pzmSetResetBtn").addEventListener("click", function () {
+    if (!confirm("Вернуть исходные шаблоны из документов для всех проектов? Нажмите «Сохранить шаблоны», чтобы применить.")) return;
+    pzmState.draft = clonePzmProjects(K.defaultPostPzmConfig().projects);
+    renderPzmSettingsList();
+    $("pzmSetMsg").textContent = "Исходные тексты подставлены — нажмите «Сохранить шаблоны».";
+  });
+
+  $("pzmSetSaveBtn").addEventListener("click", async function () {
+    var btn = $("pzmSetSaveBtn");
+    var errEl = $("pzmSetErr");
+    var msgEl = $("pzmSetMsg");
+    errEl.classList.add("hidden");
+    btn.disabled = true;
+    msgEl.textContent = "Сохраняю…";
+    try {
+      var res = await api({ action: "postPzmSave", projects: pzmState.draft || pzmState.data.projects });
+      pzmState.data = res.data;
+      pzmState.configured = true;
+      pzmState.loaded = true;
+      pzmState.serverUnsupported = false;
+      pzmState.draft = clonePzmProjects(res.data.projects);
+      renderPzmSettingsList();
+      if (pzmState.ctx) renderPostPzmCard();
+      msgEl.textContent = "Сохранено ✓ (" + new Date(res.data.updatedAt || Date.now()).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }) + ")";
+    } catch (e) {
+      msgEl.textContent = "";
+      errEl.textContent = e.message || "Не удалось сохранить шаблоны.";
+      errEl.classList.remove("hidden");
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
   window.__nikaResetOnLogout = function () {
     rop.loaded = false;
     rop.calls = [];
@@ -5313,6 +6034,9 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
     $("ropAuditWrap").classList.add("hidden");
     $("teamList").innerHTML = "";
     $("teamInviteBox").classList.add("hidden");
+    pzmState.loaded = false;
+    pzmState.draft = null;
+    if (window.__nikaPostPzmHide) window.__nikaPostPzmHide();
   };
 
   // ---------------------------------------------------------------- старт
