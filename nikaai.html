@@ -436,7 +436,7 @@
   .pzm-msg.is-sent { border-color: var(--green); background: var(--green-soft); }
   .pzm-msg-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
   .pzm-msg-title { font-weight: 700; font-size: 13.5px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .pzm-msg textarea { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-family: inherit; font-size: 13.5px; line-height: 1.45; background: var(--card); resize: vertical; min-height: 92px; }
+  .pzm-msg textarea { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-family: inherit; font-size: 13.5px; line-height: 1.45; background: var(--card); resize: vertical; overflow-y: hidden; box-sizing: border-box; min-height: 72px; }
   .pzm-msg-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
   .pzm-warn { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 600; color: #9a5b00; background: #fff4df; border: 1px solid #f5d38c; padding: 2px 8px; border-radius: 999px; }
   .pzm-sent-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 700; color: var(--green); }
@@ -446,7 +446,7 @@
   .pzm-tpl-item { border: 1px solid var(--line); background: var(--field); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
   .pzm-tpl-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .pzm-tpl-head input { flex: 1; min-width: 180px; padding: 7px 10px; font-size: 13px; background: var(--card); }
-  .pzm-tpl-item textarea { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-family: inherit; font-size: 13.5px; line-height: 1.45; background: var(--card); resize: vertical; min-height: 100px; }
+  .pzm-tpl-item textarea { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-family: inherit; font-size: 13.5px; line-height: 1.45; background: var(--card); resize: vertical; overflow-y: hidden; box-sizing: border-box; min-height: 84px; }
 
   @media print {
     @page { size: A4 portrait; margin: 10mm 12mm; }
@@ -2782,6 +2782,7 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
     if (authed && t === "call" && window.__nikaCallOpen) window.__nikaCallOpen();
     if (authed && t === "rop" && window.__nikaRopOpen) window.__nikaRopOpen();
     if (authed && t === "team" && window.__nikaTeamOpen) window.__nikaTeamOpen();
+    if (authed && (t === "call" || t === "team") && window.__nikaPostPzmAutoSize) window.__nikaPostPzmAutoSize();
   }
 
   // ---------------------------------------------------------------- кнопка FB: выбор франшизы
@@ -5664,7 +5665,25 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
       h.push('</div>');
     }
     card.innerHTML = h.join("");
+    autoSizeAllPzmTa(card);
   }
+
+  function autoSizePzmTa(ta) {
+    if (!ta) return;
+    if (!ta.offsetParent && ta.scrollHeight === 0) return;
+    ta.style.height = "auto";
+    if (ta.scrollHeight > 0) ta.style.height = Math.max(ta.scrollHeight + 2, 72) + "px";
+  }
+
+  function autoSizeAllPzmTa(root) {
+    if (!root) return;
+    root.querySelectorAll("textarea.js-pzm-ta, textarea.js-pzm-set-text").forEach(autoSizePzmTa);
+  }
+  window.__nikaPostPzmAutoSize = function () {
+    autoSizeAllPzmTa($("postPzmCard"));
+    autoSizeAllPzmTa($("postPzmSettingsCard"));
+  };
+  window.addEventListener("resize", window.__nikaPostPzmAutoSize);
 
   function showPzmNote(text) {
     var el = $("pzmCardNote");
@@ -5686,7 +5705,7 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
       if (!box) return;
       var ta = box.querySelector(".js-pzm-ta");
       var filled = K.fillPostPzmVars(tpl.text, pzmState.vars);
-      if (ta) ta.value = filled.text;
+      if (ta) { ta.value = filled.text; autoSizePzmTa(ta); }
       var warn = box.querySelector(".js-pzm-warn");
       if (warn) {
         if (filled.missing.length) {
@@ -5737,7 +5756,7 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
     try { await ensurePostPzmLoaded(false); } catch (e) {}
     if (!pzmState.ctx) return;
     renderPostPzmCard();
-    if (ctx && ctx.stage === "pzm") card.classList.remove("hidden");
+    if (ctx && ctx.stage === "pzm") { card.classList.remove("hidden"); autoSizeAllPzmTa(card); }
     else card.classList.add("hidden");
   };
 
@@ -5753,6 +5772,7 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
     renderPostPzmCard();
     var card = $("postPzmCard");
     card.classList.remove("hidden");
+    autoSizeAllPzmTa(card);
     card.scrollIntoView({ behavior: "smooth", block: "start" });
   });
 
@@ -5772,6 +5792,7 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
       return;
     }
     if (e.target.classList.contains("js-pzm-ta")) {
+      autoSizePzmTa(e.target);
       var id = e.target.getAttribute("data-pzm-msg-id");
       pzmState.edited[id] = e.target.value;
       var box = e.target.closest(".pzm-msg");
@@ -5900,6 +5921,7 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
         '<textarea class="js-pzm-set-text" rows="4" placeholder="Текст сообщения...">' + K.esc(item.text) + '</textarea>' +
         '</div>';
     }).join("");
+    autoSizeAllPzmTa(box);
   }
 
   window.__nikaPostPzmLoadSettings = async function () {
@@ -5964,7 +5986,7 @@ var API_URL = "https://script.google.com/macros/s/AKfycbyxnvrBMMhmrpc_F6akHVybr4
     var item = (pzmState.draft[pzmState.settingsProj] || [])[idx];
     if (!item) return;
     if (e.target.classList.contains("js-pzm-set-title")) item.title = e.target.value;
-    if (e.target.classList.contains("js-pzm-set-text")) item.text = e.target.value;
+    if (e.target.classList.contains("js-pzm-set-text")) { item.text = e.target.value; autoSizePzmTa(e.target); }
   });
 
   $("pzmSetList").addEventListener("click", function (e) {
